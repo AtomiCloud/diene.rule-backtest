@@ -21,20 +21,10 @@ hooks and pinned tools run locally and remotely.
 
 ## Hook inventory
 
-The workspace owns these mechanisms:
-
-- treefmt: actionlint, nixfmt, prettier, and shfmt;
-- trusted-major and non-trusted-SHA GitHub Action pins;
-- shared nscloud cache-tag shape;
-- executable shell-script permissions;
-- Helm docs and chart linting;
-- Infisical full-tree and staged-diff scans;
-- many-owner keyed-block structure;
-- nixpkgs snapshot, lock, registry, and channel consistency;
-- release schema, D3 type vocabulary, workflow trigger, concurrency, and names;
-- shellcheck;
-- vendored-skill freshness; and
-- workflow job-to-script wiring.
+The authoritative list of hooks is `nix/pre-commit.nix`: each `a-*` attribute is one
+independent enforcement mechanism, named for what it checks. Read that file for the
+current set rather than this doc — a hook can be added or removed there without this
+page changing.
 
 The commit-msg stage also registers
 `releaser lint-commit -c atomi_release.yaml`. Its binary becomes available when

@@ -70,22 +70,20 @@ echo "✅ Done"
 
 ## File Location
 
-All shell scripts live in `scripts/` at the project root. GitHub workflows invoke
-`scripts/ci/*` directly; Taskfiles may invoke `scripts/local/*` but never CI
-scripts.
+All shell scripts live in `scripts/` at the project root, grouped by audience:
 
 ```
 scripts/
-├── ci/
-│   ├── setup.sh          # CI setup stub
-│   ├── pre-commit.sh     # Pre-commit hooks
-│   ├── docker.sh         # Image build and publish
-│   ├── helm.sh           # Chart validation and publish
-│   └── release.sh        # Release process
-├── local/                # Developer-facing helpers
+├── ci/                   # invoked directly by GitHub workflows
+├── local/                # Developer-facing helpers, invoked by Taskfiles
 ├── release/              # Release-time helpers
 └── validate/             # Repository-owned policy checks
 ```
+
+Taskfiles may invoke `scripts/local/*` but never `scripts/ci/*`; the workflow files
+own that wiring. For the current file-by-file breakdown, list the directory or read
+`docs/standards/ci-cd/index.md`, which names each `scripts/ci/*` entry point and the
+reusable workflow that calls it.
 
 ## Summary
 
