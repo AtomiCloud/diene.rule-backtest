@@ -2,26 +2,38 @@
 # #### source: workspace
 version: '3'
 
-vars:
-  CHART: infra/root_chart
+# One deps/lint/template/debug task set per Helm chart, keyed by the chart it
+# targets. There is no shared generic "main" chart task or CHART var: adding a
+# second chart under infra/ means adding another keyed block here (e.g.
+# `worker:lint` from infra/worker_chart), not overloading a single one.
 
 tasks:
-  deps:
-    desc: Build chart dependencies
+  root:deps:
+    desc: Build dependencies for the root chart (infra/root_chart)
+    vars:
+      CHART: infra/root_chart
     cmds:
       - helm dependency build {{.CHART}}
 
-  lint:
-    desc: Lint the root chart
+  root:lint:
+    desc: Lint the root chart (infra/root_chart)
+    vars:
+      CHART: infra/root_chart
     cmds:
       - helm lint {{.CHART}}
 
-  template:
-    desc: Render the root chart
+  root:template:
+    desc: Render the root chart (infra/root_chart)
+    vars:
+      CHART: infra/root_chart
+      RELEASE: diene-workspace
     cmds:
-      - helm template diene-workspace {{.CHART}} {{.CLI_ARGS}}
+      - helm template {{.RELEASE}} {{.CHART}} {{.CLI_ARGS}}
 
-  debug:
-    desc: Render the root chart with debug output
+  root:debug:
+    desc: Render the root chart with debug output (infra/root_chart)
+    vars:
+      CHART: infra/root_chart
+      RELEASE: diene-workspace
     cmds:
-      - helm template diene-workspace {{.CHART}} --debug {{.CLI_ARGS}}
+      - helm template {{.RELEASE}} {{.CHART}} --debug {{.CLI_ARGS}}

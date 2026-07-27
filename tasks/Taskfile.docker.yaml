@@ -2,21 +2,30 @@
 # #### source: workspace
 version: '3'
 
-vars:
-  IMAGE: diene-workspace:local
+# One build/run/clean task set per image, keyed by the artifact it builds.
+# There is no shared generic "main" image task or IMAGE var: adding a second
+# Dockerfile under infra/ means adding another keyed block here (e.g.
+# `worker:build` from infra/worker.Dockerfile), not overloading a single one.
 
 tasks:
-  build:
-    desc: Build the local workspace image
+  workspace:build:
+    desc: Build the workspace image (infra/Dockerfile)
+    vars:
+      DOCKERFILE: infra/Dockerfile
+      IMAGE: diene-workspace:local
     cmds:
-      - docker build -f infra/Dockerfile -t {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}} .
+      - docker build -f {{.DOCKERFILE}} -t {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}} .
 
-  run:
-    desc: Run the local workspace image
+  workspace:run:
+    desc: Run the workspace image (infra/Dockerfile)
+    vars:
+      IMAGE: diene-workspace:local
     cmds:
       - docker run --rm {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}}
 
-  clean:
-    desc: Remove the local workspace image
+  workspace:clean:
+    desc: Remove the workspace image (infra/Dockerfile)
+    vars:
+      IMAGE: diene-workspace:local
     cmds:
       - docker image rm {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}} || true
