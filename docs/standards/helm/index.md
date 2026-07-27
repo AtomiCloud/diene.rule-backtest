@@ -12,14 +12,9 @@ The root chart lives in `infra/root_chart/`:
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
-
-| Command             | What it does                                                |
-| ------------------- | ----------------------------------------------------------- |
-| `pls helm:template` | Render the chart (pass extra `helm template` args via `--`) |
-| `pls helm:debug`    | Render with `--debug`                                       |
-| `pls helm:deps`     | Build chart dependencies                                    |
-| `pls helm:lint`     | Lint the root chart                                         |
+Local work uses Taskfile one-liners (these never call the CI scripts). The authoritative
+list of tasks — one `deps:<key>`/`lint:<key>`/`template:<key>`/`debug:<key>` set per
+chart — is in `tasks/Taskfile.helm.yaml`; read it to see the current per-chart tasks.
 
 Chart linting is available directly and also runs in `pls lint`. Generated chart
 docs are enforced by the `helm-docs` pre-commit hook.
@@ -57,12 +52,11 @@ jobs:
       version: ${{ github.ref_name }} # cd.yaml only
 ```
 
-### Configuration (`⚡reusable-helm.yaml` inputs)
+### Configuration
 
-| Input        | Required | Default | Purpose                    |
-| ------------ | -------- | ------- | -------------------------- |
-| `chart_path` | yes      | —       | chart directory to publish |
-| `version`    | no       | —       | release semver (set on CD) |
+The authoritative list of inputs is the `inputs:` block of
+`.github/workflows/⚡reusable-helm.yaml` — read it for each input's requiredness and
+default; `chart_path` is the one you set per job.
 
 ## Out of Scope
 

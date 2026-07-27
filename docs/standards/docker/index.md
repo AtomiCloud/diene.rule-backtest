@@ -1,27 +1,26 @@
 # Docker
 
-Docker conventions for containerized builds and deployments. Images are built from
-`infra/Dockerfile`.
+Docker conventions for containerized builds and deployments. Dockerfiles live under
+`infra/`; there may be several.
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
+Local work uses Taskfile one-liners (these never call the CI scripts). The authoritative
+list of tasks — one `build:<key>`/`run:<key>`/`clean:<key>` set per Dockerfile — is in
+`tasks/Taskfile.docker.yaml`; read it to see the current per-image tasks and their
+`MAIN_IMAGE`-style tag variables.
 
-| Command            | What it does                                       |
-| ------------------ | -------------------------------------------------- |
-| `pls docker:build` | Build the image locally as `diene-workspace:local` |
-| `pls docker:run`   | Run the built image                                |
-| `pls docker:clean` | Remove the local image                             |
-
-Pass an optional tag **suffix** after `--`; it is appended to the `:local` tag:
+Each build task takes an optional tag **suffix** after `--`; it is appended to the
+image's `:local` tag:
 
 ```bash
-pls docker:build            # -> diene-workspace:local
-pls docker:build -- 1       # -> diene-workspace:local-1
-pls docker:build -- hello   # -> diene-workspace:local-hello
+pls docker:build:main            # -> diene-workspace:local
+pls docker:build:main -- 1       # -> diene-workspace:local-1
+pls docker:build:main -- hello   # -> diene-workspace:local-hello
 ```
 
-`run` and `clean` take the same suffix so they act on the image you built.
+The matching `run:<key>` and `clean:<key>` tasks take the same suffix so they act on the
+image you built.
 
 ## CI/CD release structure
 
@@ -55,15 +54,12 @@ jobs:
       version: ${{ github.ref_name }} # cd.yaml only
 ```
 
-### Configuration (`⚡reusable-docker.yaml` inputs)
+### Configuration
 
-| Input        | Required | Default                   | Purpose                    |
-| ------------ | -------- | ------------------------- | -------------------------- |
-| `image_name` | yes      | —                         | image repository name      |
-| `dockerfile` | no       | `Dockerfile`              | path to the Dockerfile     |
-| `context`    | no       | `.`                       | build context              |
-| `platform`   | no       | `linux/arm64,linux/amd64` | target platforms           |
-| `version`    | no       | —                         | release semver (set on CD) |
+The authoritative list of inputs is the `inputs:` block of
+`.github/workflows/⚡reusable-docker.yaml` — read it for each input's requiredness and
+default; `image_name` and `dockerfile` are the two you set per job, the rest have
+working defaults.
 
 ## Linting
 

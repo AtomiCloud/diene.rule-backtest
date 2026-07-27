@@ -10,20 +10,9 @@ tasks live under `tasks/` and are included by namespace.
 
 ## Current surface
 
-| Command             | Purpose                                  |
-| ------------------- | ---------------------------------------- |
-| `pls setup`         | synchronize generated vendored skills    |
-| `pls lint`          | run all pre-commit gates                 |
-| `pls skills:sync`   | rebuild `.claude/skills/vendor/`         |
-| `pls docker:build`  | build the local workspace image          |
-| `pls docker:run`    | run the local image                      |
-| `pls docker:clean`  | remove the local image                   |
-| `pls helm:deps`     | build chart dependencies                 |
-| `pls helm:lint`     | lint the root chart                      |
-| `pls helm:template` | render the root chart                    |
-| `pls helm:debug`    | render with Helm debug output            |
-| `pls secret:fetch`  | fetch the selected Infisical environment |
-| `pls secret:scan`   | scan tracked content for secrets         |
+The authoritative list of tasks is `Taskfile.yaml` and its includes under `tasks/`
+(`tasks/Taskfile.docker.yaml`, `tasks/Taskfile.helm.yaml`, `tasks/Taskfile.secret.yaml`);
+run `pls --list` to see every task currently registered.
 
 ## Rules
 
