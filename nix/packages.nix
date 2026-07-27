@@ -74,7 +74,6 @@ let
           infisical
           jq
           kubeconform
-          kubernetes-helm
           kyverno
           pre-commit
           ripgrep
