@@ -2,26 +2,26 @@
 # #### source: workspace
 version: '3'
 
-vars:
-  CHART: infra/root_chart
-
+# One task group per chart under infra/. There is no single "main" chart
+# variable: add a task group per chart as more are added (e.g. a
+# `lint:worker_chart` for infra/worker_chart).
 tasks:
-  deps:
-    desc: Build chart dependencies
+  deps:root_chart:
+    desc: Build chart dependencies for infra/root_chart
     cmds:
-      - helm dependency build {{.CHART}}
+      - helm dependency build infra/root_chart
 
-  lint:
-    desc: Lint the root chart
+  lint:root_chart:
+    desc: Lint infra/root_chart
     cmds:
-      - helm lint {{.CHART}}
+      - helm lint infra/root_chart
 
-  template:
-    desc: Render the root chart
+  template:root_chart:
+    desc: Render infra/root_chart (pass extra `helm template` args via --)
     cmds:
-      - helm template diene-workspace {{.CHART}} {{.CLI_ARGS}}
+      - helm template diene-workspace infra/root_chart {{.CLI_ARGS}}
 
-  debug:
-    desc: Render the root chart with debug output
+  debug:root_chart:
+    desc: Render infra/root_chart with --debug
     cmds:
-      - helm template diene-workspace {{.CHART}} --debug {{.CLI_ARGS}}
+      - helm template diene-workspace infra/root_chart --debug {{.CLI_ARGS}}
