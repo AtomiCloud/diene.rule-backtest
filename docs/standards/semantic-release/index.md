@@ -49,11 +49,15 @@ Plugin versions are pinned in `atomi_release.yaml`. The exec plugin updates
 `VERSION`; the git plugin commits `Changelog.md`, `VERSION`, and the generated
 commit-conventions document.
 
-The unified D3 commit-type vocabulary is:
+The commit-type vocabulary lives in the same file under `types:`; it is not
+restated here. Read it with:
 
-```text
-amend, build, chore, ci, config, dep, docs, feat, fix, perf, refactor, style, test
+```bash
+yq '.types[].type' atomi_release.yaml
 ```
+
+See [conventional commits](../conventional-commits/index.md) for how to read a
+`types:` entry.
 
 Both commit validation and release calculation consume this same configuration,
 so the vocabularies cannot drift independently.

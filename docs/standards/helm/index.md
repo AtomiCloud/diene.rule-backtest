@@ -4,7 +4,8 @@ Helm conventions for Kubernetes chart packaging and deployment.
 
 ## Structure
 
-The root chart lives in `infra/root_chart/`:
+Charts live under `infra/`, one directory each. The baseline ships a single
+root chart, `infra/root_chart/`:
 
 - `Chart.yaml` — chart metadata
 - `values.yaml` — default values
@@ -12,14 +13,13 @@ The root chart lives in `infra/root_chart/`:
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
-
-| Command             | What it does                                                |
-| ------------------- | ----------------------------------------------------------- |
-| `pls helm:template` | Render the chart (pass extra `helm template` args via `--`) |
-| `pls helm:debug`    | Render with `--debug`                                       |
-| `pls helm:deps`     | Build chart dependencies                                    |
-| `pls helm:lint`     | Lint the root chart                                         |
+Local work uses Taskfile one-liners (these never call the CI scripts).
+`tasks/Taskfile.helm.yaml` owns the task list — there is one
+`deps`/`lint`/`template`/`debug` set per chart, keyed by the chart it targets,
+so the commands are `pls helm:<chart>:lint` and so on. Run `pls --list` to see
+the sets that currently exist, or read that file: each keyed block names its
+`CHART` in `vars:`. The `template` and `debug` tasks forward extra
+`helm template` arguments passed after `--`.
 
 Chart linting is available directly and also runs in `pls lint`. Generated chart
 docs are enforced by the `helm-docs` pre-commit hook.
@@ -59,10 +59,14 @@ jobs:
 
 ### Configuration (`⚡reusable-helm.yaml` inputs)
 
-| Input        | Required | Default | Purpose                    |
-| ------------ | -------- | ------- | -------------------------- |
-| `chart_path` | yes      | —       | chart directory to publish |
-| `version`    | no       | —       | release semver (set on CD) |
+The workflow owns its own inputs. They are declared under `on.workflow_call.inputs`
+in `.github/workflows/⚡reusable-helm.yaml` — read them there rather than from a
+copy here.
+
+Each entry is one `with:` key you may pass from the caller job. `required: true`
+means the caller must set it; otherwise `default:` is the value used when the
+caller omits it, and an empty default (`''`) means the workflow treats the input
+as unset. `type:` states what the value must be.
 
 ## Out of Scope
 

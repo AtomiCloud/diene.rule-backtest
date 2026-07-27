@@ -23,11 +23,11 @@ ci: add workflow cache validation
 
 ## Commit Types
 
-Commit types and scopes are defined in `atomi_release.yaml`. The workspace
-baseline uses the unified D3 vocabulary:
+Commit types and scopes are defined in `atomi_release.yaml`. That file owns the
+vocabulary; this document does not restate it. Read the current types with:
 
-```text
-amend, build, chore, ci, config, dep, docs, feat, fix, perf, refactor, style, test
+```bash
+yq '.types[].type' atomi_release.yaml
 ```
 
 **Important**: Always refer to your project's generated `CommitConventions.md` for:
@@ -69,19 +69,35 @@ Different commit types trigger different release levels:
 - **patch**: Bug fixes
 - **no-release**: Changes that don't trigger a release
 
-The specific behavior is defined in your project's `atomi_release.yaml` and reflected in `CommitConventions.md`.
+Which level a given type produces is owned by `atomi_release.yaml` and reflected
+in the generated `CommitConventions.md`. This document does not carry a copy of
+that mapping.
 
-## Release-relevant types
+### Reading a `types:` entry
 
-| Type       | Purpose               | Release    |
-| ---------- | --------------------- | ---------- |
-| `feat`     | New feature           | minor      |
-| `fix`      | Bug fix               | patch      |
-| `docs`     | Documentation changes | no-release |
-| `ci`       | CI configuration      | no-release |
-| `refactor` | Code refactoring      | minor      |
-| `test`     | Adding/updating tests | minor      |
-| `build`    | Build system changes  | no-release |
+Each entry under `types:` names one commit type and the scopes it accepts. The
+`release:` value on a scope is that scope's release level — `false` means the
+commit triggers no release.
+
+```yaml
+- type: dep # the commit type
+  desc: Dependency updates
+  scopes:
+    default: # used when the commit has no scope
+      release: false
+    patch: # `dep(patch): …` → patch release
+      release: patch
+```
+
+So `dep: …` releases nothing, while `dep(patch): …` produces a patch release.
+To see every type with its scopes and levels:
+
+```bash
+yq '.types[] | {(.type): (.scopes | map_values(.release))}' atomi_release.yaml
+```
+
+`specialScopes:` at the top of the file defines scopes usable with any type
+(for example `no-release`).
 
 ## Breaking Changes
 

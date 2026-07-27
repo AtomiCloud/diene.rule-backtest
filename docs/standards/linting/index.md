@@ -19,26 +19,41 @@ nix develop .#ci -c ./scripts/ci/pre-commit.sh
 The first two commands are the local entry points. CI uses the third so the same
 hooks and pinned tools run locally and remotely.
 
-## Hook inventory
+## Reading the hook set
 
-The workspace owns these mechanisms:
+`nix/pre-commit.nix` owns the hooks. It is the only place that lists them, and
+it stays correct as hooks are added or removed — read it rather than any copy.
 
-- treefmt: actionlint, nixfmt, prettier, and shfmt;
-- trusted-major and non-trusted-SHA GitHub Action pins;
-- shared nscloud cache-tag shape;
-- executable shell-script permissions;
-- Helm docs and chart linting;
-- Infisical full-tree and staged-diff scans;
-- many-owner keyed-block structure;
-- nixpkgs snapshot, lock, registry, and channel consistency;
-- release schema, D3 type vocabulary, workflow trigger, concurrency, and names;
-- shellcheck;
-- vendored-skill freshness; and
-- workflow job-to-script wiring.
+Every hook is one attribute of the `hooks` attrset:
 
-The commit-msg stage also registers
-`releaser lint-commit -c atomi_release.yaml`. Its binary becomes available when
-`tools/releaser` folds in at C2 step 2p; no `.gitlint` hook or file exists.
+```nix
+a-shellcheck = {
+  enable = true; # skipped when false
+  name = "Shellcheck"; # label shown while the hook runs
+  entry = "${packages.shellcheck}/bin/shellcheck"; # what actually runs
+  files = ".*\\.sh$"; # regex selecting the paths that trigger it
+  pass_filenames = true; # matched paths are appended to `entry`
+  language = "system";
+};
+```
+
+Read an entry like this:
+
+- the attribute name is the hook id you pass to `pre-commit run <hook-id>`;
+  repository-owned hooks carry the `a-` prefix, so
+  `rg '^\s+a-\S+ =' nix/pre-commit.nix` lists them all;
+- `entry` names the enforcement — a `validator "…"` call points at the script
+  under `scripts/validate/` that holds the rule, and a `${packages.…}/bin/…`
+  path points at a Nix-provided tool;
+- `files` is the regex deciding which paths trigger the hook; when it is absent
+  the hook is not path-scoped;
+- `pass_filenames = false` means the hook scans the tree itself rather than
+  receiving the matched paths as arguments;
+- `stages` selects a non-default git stage — a hook without it runs on
+  `pre-commit`.
+
+Formatting is delegated: the `treefmt` hook runs the formatter built by
+`nix/fmt.nix`, which owns the per-language formatter list.
 
 ## Configuration rules
 
