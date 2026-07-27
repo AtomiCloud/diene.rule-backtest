@@ -23,10 +23,12 @@ CI script.
 
 ## Reusable workflows
 
-- `⚡reusable-precommit.yaml` runs `scripts/ci/pre-commit.sh` in `.#ci`.
-- `⚡reusable-docker.yaml` runs `scripts/ci/docker.sh` in `.#cd`.
-- `⚡reusable-helm.yaml` runs `scripts/ci/helm.sh` in `.#cd`.
-- `⚡reusable-release.yaml` runs `scripts/ci/release.sh` in `.#releaser`.
+The reusable workflows are the `⚡reusable-*.yaml` files in
+`.github/workflows/`. Each one owns which CI script it runs and in which Nix
+shell — read the workflow's steps rather than a copy here (the job-to-script
+wiring is checked by the `a-workflow-wiring` gate, so the workflow file is the
+truth). The rule is one reusable workflow per lane, invoking exactly one existing
+`scripts/ci/*.sh`.
 
 `AtomiCloud/actions.setup-nix@v3` checks out the repository, so do not add an
 adjacent `actions/checkout`. Docker additionally uses

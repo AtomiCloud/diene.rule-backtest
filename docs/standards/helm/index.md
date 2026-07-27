@@ -12,17 +12,15 @@ The root chart lives in `infra/root_chart/`:
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
+Local work uses Taskfile one-liners (these never call the CI scripts). The task
+surface lives in `tasks/Taskfile.helm.yaml` — run `pls --list` to see it. There
+is one `deps`/`lint`/`template`/`debug` group per chart (e.g.
+`helm:lint:root_chart` for `infra/root_chart`), so the surface grows as charts
+are added rather than assuming a single chart. `template`/`debug` accept extra
+`helm template` args after `--`.
 
-| Command             | What it does                                                |
-| ------------------- | ----------------------------------------------------------- |
-| `pls helm:template` | Render the chart (pass extra `helm template` args via `--`) |
-| `pls helm:debug`    | Render with `--debug`                                       |
-| `pls helm:deps`     | Build chart dependencies                                    |
-| `pls helm:lint`     | Lint the root chart                                         |
-
-Chart linting is available directly and also runs in `pls lint`. Generated chart
-docs are enforced by the `helm-docs` pre-commit hook.
+Chart linting also runs through `pls lint` (the pre-commit hooks). Generated
+chart docs are enforced by the `helm-docs` pre-commit hook.
 
 ## CI/CD release structure
 
@@ -59,10 +57,10 @@ jobs:
 
 ### Configuration (`⚡reusable-helm.yaml` inputs)
 
-| Input        | Required | Default | Purpose                    |
-| ------------ | -------- | ------- | -------------------------- |
-| `chart_path` | yes      | —       | chart directory to publish |
-| `version`    | no       | —       | release semver (set on CD) |
+The authoritative input contract is the `on.workflow_call.inputs` block of
+`.github/workflows/⚡reusable-helm.yaml`. Read it there for each input's
+`required` flag, `type`, and `default`. This document does not copy the table,
+so it cannot drift when an input changes.
 
 ## Out of Scope
 

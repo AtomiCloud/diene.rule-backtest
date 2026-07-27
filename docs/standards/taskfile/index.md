@@ -10,20 +10,12 @@ tasks live under `tasks/` and are included by namespace.
 
 ## Current surface
 
-| Command             | Purpose                                  |
-| ------------------- | ---------------------------------------- |
-| `pls setup`         | synchronize generated vendored skills    |
-| `pls lint`          | run all pre-commit gates                 |
-| `pls skills:sync`   | rebuild `.claude/skills/vendor/`         |
-| `pls docker:build`  | build the local workspace image          |
-| `pls docker:run`    | run the local image                      |
-| `pls docker:clean`  | remove the local image                   |
-| `pls helm:deps`     | build chart dependencies                 |
-| `pls helm:lint`     | lint the root chart                      |
-| `pls helm:template` | render the root chart                    |
-| `pls helm:debug`    | render with Helm debug output            |
-| `pls secret:fetch`  | fetch the selected Infisical environment |
-| `pls secret:scan`   | scan tracked content for secrets         |
+Run `pls --list` for the current task surface — it is the generated view of what
+exists. The definitions live in `Taskfile.yaml` (root tasks) and the namespaced
+includes under `tasks/` (`Taskfile.docker.yaml`, `Taskfile.helm.yaml`,
+`Taskfile.secret.yaml`); each `<namespace>:<task>` invocation maps to a task in
+the matching include. This document does not re-list the tasks, because the
+Taskfiles own that list.
 
 ## Rules
 

@@ -1,27 +1,21 @@
 # Docker
 
-Docker conventions for containerized builds and deployments. Images are built from
-`infra/Dockerfile`.
+Docker conventions for containerized builds and deployments. Dockerfiles live
+under `infra/`, and there may be several; each image is built from its own
+Dockerfile.
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
+Local work uses Taskfile one-liners (these never call the CI scripts). The task
+surface lives in `tasks/Taskfile.docker.yaml` — run `pls --list` to see it. There
+is one `build`/`run`/`clean` group per Dockerfile (e.g. `docker:build:main` for
+`infra/Dockerfile`), so the surface grows as Dockerfiles are added rather than
+assuming a single image.
 
-| Command            | What it does                                       |
-| ------------------ | -------------------------------------------------- |
-| `pls docker:build` | Build the image locally as `diene-workspace:local` |
-| `pls docker:run`   | Run the built image                                |
-| `pls docker:clean` | Remove the local image                             |
-
-Pass an optional tag **suffix** after `--`; it is appended to the `:local` tag:
-
-```bash
-pls docker:build            # -> diene-workspace:local
-pls docker:build -- 1       # -> diene-workspace:local-1
-pls docker:build -- hello   # -> diene-workspace:local-hello
-```
-
-`run` and `clean` take the same suffix so they act on the image you built.
+Each build task accepts an optional tag **suffix** after `--`; it is appended to
+the `:local` tag (`pls docker:build:main -- 1` → `diene-workspace:local-1`). The
+matching `run`/`clean` tasks take the same suffix so they act on the image you
+built.
 
 ## CI/CD release structure
 
@@ -57,13 +51,10 @@ jobs:
 
 ### Configuration (`⚡reusable-docker.yaml` inputs)
 
-| Input        | Required | Default                   | Purpose                    |
-| ------------ | -------- | ------------------------- | -------------------------- |
-| `image_name` | yes      | —                         | image repository name      |
-| `dockerfile` | no       | `Dockerfile`              | path to the Dockerfile     |
-| `context`    | no       | `.`                       | build context              |
-| `platform`   | no       | `linux/arm64,linux/amd64` | target platforms           |
-| `version`    | no       | —                         | release semver (set on CD) |
+The authoritative input contract is the `on.workflow_call.inputs` block of
+`.github/workflows/⚡reusable-docker.yaml`. Read it there: each input lists its
+`required` flag, `type`, and `default`. This document does not copy the table,
+so it cannot drift when an input is added or a default changes.
 
 ## Linting
 

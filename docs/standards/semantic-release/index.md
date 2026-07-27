@@ -38,25 +38,20 @@ hand.
 
 ## Configuration
 
-The base plugin order is fixed:
+`atomi_release.yaml` owns the plugin chain and the commit-type vocabulary; this
+document does not copy either. Read the file directly:
 
-1. `@semantic-release/changelog`
-2. `@semantic-release/exec`
-3. `@semantic-release/git`
-4. `@semantic-release/github`
+- The `plugins:` list is the ordered, version-pinned plugin chain. Order is
+  significant — plugins run top to bottom — and each entry's `config:` block
+  wires its behaviour (for example, the exec plugin's `prepareCmd` updates
+  `VERSION`, and the git plugin's `assets:` list is what gets committed).
+- The `types:` list is the unified D3 commit-type vocabulary. Each entry's
+  `scopes.*.release` value is the release level that type produces.
 
-Plugin versions are pinned in `atomi_release.yaml`. The exec plugin updates
-`VERSION`; the git plugin commits `Changelog.md`, `VERSION`, and the generated
-commit-conventions document.
-
-The unified D3 commit-type vocabulary is:
-
-```text
-amend, build, chore, ci, config, dep, docs, feat, fix, perf, refactor, style, test
-```
-
-Both commit validation and release calculation consume this same configuration,
-so the vocabularies cannot drift independently.
+Both commit validation (the commit-msg hook) and release calculation consume
+this same `atomi_release.yaml`, so the vocabularies cannot drift independently.
+The `a-release-config` and `a-release-types` gates in `nix/pre-commit.nix`
+enforce its schema and vocabulary.
 
 ## Workflow
 

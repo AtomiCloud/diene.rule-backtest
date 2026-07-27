@@ -21,24 +21,18 @@ hooks and pinned tools run locally and remotely.
 
 ## Hook inventory
 
-The workspace owns these mechanisms:
+The authoritative list of hooks is `nix/pre-commit.nix` — it is generated into
+`.pre-commit-config.yaml`, so the config file never leads. Read the `hooks`
+attribute set: each attribute is one hook. Its `name` is the display label, its
+`entry` is the command that runs (custom repository checks shell out to
+`scripts/validate/*.sh` through the `validator` wrapper), and its `files` /
+`stages` restrict when it fires. The `treefmt` hook's formatters are configured
+separately in `nix/fmt.nix`. Adding a hook there adds it everywhere; this
+document never re-lists them.
 
-- treefmt: actionlint, nixfmt, prettier, and shfmt;
-- trusted-major and non-trusted-SHA GitHub Action pins;
-- shared nscloud cache-tag shape;
-- executable shell-script permissions;
-- Helm docs and chart linting;
-- Infisical full-tree and staged-diff scans;
-- many-owner keyed-block structure;
-- nixpkgs snapshot, lock, registry, and channel consistency;
-- release schema, D3 type vocabulary, workflow trigger, concurrency, and names;
-- shellcheck;
-- vendored-skill freshness; and
-- workflow job-to-script wiring.
-
-The commit-msg stage also registers
-`releaser lint-commit -c atomi_release.yaml`. Its binary becomes available when
-`tools/releaser` folds in at C2 step 2p; no `.gitlint` hook or file exists.
+The commit-msg stage registers `releaser lint-commit -c atomi_release.yaml`. Its
+binary becomes available when `tools/releaser` folds in at C2 step 2p; no
+`.gitlint` hook or file exists.
 
 ## Configuration rules
 
