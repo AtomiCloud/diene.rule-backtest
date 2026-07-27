@@ -14,13 +14,13 @@ export default {
     },
     {
       name: 'mutation-hook-helm-docs-caught',
-      description: 'A focused sabotage must turn the hook-helm-docs mechanism red.',
+      description: 'A chart documentation template sabotage must turn the hook-helm-docs mechanism red.',
       kind: 'mutation',
       expectedImpact: [],
       async run(repo: any) {
-        await repo.patch('infra/root_chart/Chart.yaml', {
-          find: 'description: Minimal workspace baseline chart',
-          replace: 'description: Changed probe description',
+        await repo.patch('infra/root_chart/README.md.gotmpl', {
+          find: '# Chart documentation',
+          replace: '# Changed probe documentation',
         });
         await expectRed(repo, 'nix develop .#ci -c pre-commit run a-helm-docs --all-files', 'hook-helm-docs');
       },

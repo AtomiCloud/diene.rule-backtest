@@ -158,17 +158,14 @@ export async function plantSecret(
 export async function staleHelmDocs(repo: ProbeRepo, options?: { globs?: string[] }): Promise<MutationResult> {
   const candidates = await uniquePaths(
     repo,
-    options?.globs ?? ['infra/**/values.yaml', 'charts/**/values.yaml', 'values.yaml'],
+    options?.globs ?? ['infra/**/README.md.gotmpl', 'charts/**/README.md.gotmpl', 'README.md.gotmpl'],
   );
   if (candidates.length === 0) {
-    throw new Error('no Helm values file found for a stale helm-docs mutation');
+    throw new Error('no Helm documentation template found for a stale helm-docs mutation');
   }
   const path = candidates[0];
   const source = await repo.read(path);
-  await repo.write(
-    path,
-    `${source.trimEnd()}\n\n# -- Probe-only value that makes generated Helm docs stale.\nprobeHelmDocsStale: true\n`,
-  );
+  await repo.write(path, `${source.trimEnd()}\n\n<!-- Probe-only template content: probeHelmDocsStale. -->\n`);
   return { path };
 }
 

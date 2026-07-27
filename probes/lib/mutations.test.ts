@@ -101,12 +101,12 @@ describe('structural probe mutators', () => {
     expect(repo.commands).toEqual(["git add -- 'probe-secret.txt'"]);
   });
 
-  test('makes helm-docs stale by adding a documented value', async () => {
+  test('makes helm-docs stale by changing its generation template', async () => {
     const repo = new FakeRepo({
-      'infra/root_chart/values.yaml': 'service: app\n',
+      'infra/root_chart/README.md.gotmpl': '# Chart documentation\n',
     });
     await staleHelmDocs(repo);
-    expect(await repo.read('infra/root_chart/values.yaml')).toContain('probeHelmDocsStale');
+    expect(await repo.read('infra/root_chart/README.md.gotmpl')).toContain('probeHelmDocsStale');
   });
 
   test('creates formatter-specific violations', async () => {
