@@ -19,7 +19,6 @@ with packages;
     actionlint
     infralint
     kubeconform
-    kubernetes-helm
     kyverno
     pre-commit
     ripgrep
@@ -32,13 +31,11 @@ with packages;
   # #### source: workspace
   main = [
     cyanprint
-    docker-client
     git
     go-task
     infisical
     jq
     kubeconform
-    kubernetes-helm
     kyverno
     pls
     ripgrep

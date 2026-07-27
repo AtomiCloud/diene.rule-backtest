@@ -65,16 +65,17 @@ let
     nix-2605 = (
       with pkgs-2605;
       {
+        # docker (docker-client) and helm (kubernetes-helm) are intentionally not
+        # declared here: they are shipped by the infrautils bundle, which the
+        # `system` env group imports into every shell. One tool, one source.
         inherit
           actionlint
           bash
-          docker-client
           git
           go-task
           infisical
           jq
           kubeconform
-          kubernetes-helm
           kyverno
           pre-commit
           ripgrep
