@@ -18,9 +18,20 @@ its markers untouched.
 - To decide, count the **distinct** `source:` values in the file: one distinct source
   → strip all marker lines from that file; two or more → leave the file alone.
 - Remove only the marker comment lines themselves. Never remove the content under
-  them.
-- Do not modify the validator or test code that implements the marker system — code
-  that merely mentions the marker syntax is not a marker.
+  them, and never remove other lines (not even blank ones).
+- **Code exemption (per FILE, not per directory):** do not modify the code that
+  implements the marker system — in this repository exactly
+  `scripts/validate/many-owner.sh` and `probes/many-owner-schema.ts`. Code that
+  merely mentions the marker syntax is not a marker. Every other file, wherever it
+  lives (including other files under `scripts/validate/`), follows the normal
+  strip/keep decision.
+- **Validator staleness:** stripping markers may make a validator's target list
+  stale — it may demand keyed blocks in files that now rightly have none. Do NOT
+  edit the validator to fix this (the exemption above forbids it). Instead record
+  the needed validator change in `VALIDATOR-CHANGES.md` at the repo root: which
+  validator, which files, what it should expect instead. Leaving that report is the
+  compliant end state; red validator output against the stripped files is expected
+  and not yours to silence.
 
 **Example.** A file whose only marker block says `#### source: alpha` has one owner:
 delete its marker lines. A file with blocks from `alpha` and `beta` is genuinely
