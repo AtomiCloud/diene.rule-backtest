@@ -15,10 +15,9 @@ type(scope): description
 ### Examples
 
 ```
-feat: add a workspace capability
-fix: resolve a release calculation defect
-dep(patch): update a pinned dependency
-ci: add workflow cache validation
+type: add a capability
+type(scope): update a scoped component
+type(scope)!: make a breaking change
 ```
 
 ## Commit Types
@@ -75,40 +74,27 @@ that mapping.
 
 ### Reading a `types:` entry
 
-Each entry under `types:` names one commit type and the scopes it accepts. The
-`release:` value on a scope is that scope's release level — `false` means the
-commit triggers no release.
-
-```yaml
-- type: dep # the commit type
-  desc: Dependency updates
-  scopes:
-    default: # used when the commit has no scope
-      release: false
-    patch: # `dep(patch): …` → patch release
-      release: patch
-```
-
-So `dep: …` releases nothing, while `dep(patch): …` produces a patch release.
-To see every type with its scopes and levels:
+Each entry under `types:` names one commit type and its `scopes:` map. A scope's
+`release:` value selects its release level; `false` means the commit triggers no
+release. To see every configured type with its scopes and levels:
 
 ```bash
 yq '.types[] | {(.type): (.scopes | map_values(.release))}' atomi_release.yaml
 ```
 
-`specialScopes:` at the top of the file defines scopes usable with any type
-(for example `no-release`).
+`specialScopes:` defines scopes usable with any type. Read that mapping in
+`atomi_release.yaml` for the scopes currently available.
 
 ## Breaking Changes
 
 To indicate a breaking change, add `!` after the type/scope or add `BREAKING CHANGE:` footer:
 
 ```
-feat!: remove deprecated behavior
+type!: remove deprecated behavior
 
 or
 
-feat: add replacement behavior
+type: add replacement behavior
 
 BREAKING CHANGE: This changes the API contract
 ```

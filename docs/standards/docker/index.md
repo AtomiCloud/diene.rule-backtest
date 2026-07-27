@@ -10,7 +10,8 @@ Local work uses Taskfile one-liners (these never call the CI scripts).
 set per image, keyed by the image it targets, so the commands are
 `pls docker:<image>:build`, `:run`, and `:clean`. Run `pls --list` to see the
 sets that currently exist, or read that file: each keyed block names its
-`DOCKERFILE` and `IMAGE` in `vars:`.
+`IMAGE` in `vars:`, and its `build` task also names the corresponding
+`DOCKERFILE`.
 
 Pass an optional tag **suffix** after `--`; it is appended to the `:local` tag:
 
@@ -24,35 +25,18 @@ pls docker:<image>:build -- hello   # -> <image>:local-hello
 
 ## CI/CD release structure
 
-Publishing is driven by the `⚡reusable-docker.yaml` reusable workflow, called from `ci.yaml`
-(every commit) and `cd.yaml` (release tag):
-
-1. The reusable workflow sets up the builder with `AtomiCloud/actions.setup-docker` — a
-   Namespace (nscloud) backed buildx builder with managed layer caching, so you do **not**
-   manage the cache yourself.
-2. It runs `./scripts/ci/docker.sh [version]`:
-   - **CI** (no version) → pushes `<sha6>-<branch>`, `<branch>`, and `latest` (on the default
-     branch).
-   - **CD** (version = the git tag) → also pushes the semver tag. The buildx cache is warm, so
-     this is effectively a re-tag rather than a rebuild.
-3. Images are pushed to `${DOMAIN}/${GITHUB_REPO_REF}/<image_name>` (defaults to
-   `ghcr.io/<owner>/<repo>/<image_name>`).
+The caller workflows, `.github/workflows/⚡reusable-docker.yaml`, and
+`scripts/ci/docker.sh` own the current build, cache, tag, and publishing
+behavior. Trace a caller job's `uses:` reference to the reusable workflow, then
+follow its command into the script; those artifacts are authoritative for the
+values that apply now.
 
 ### Adding more images
 
-Each image is one caller job — there is **no cap**. Add a job to both `ci.yaml`
-and `cd.yaml`, pointing `dockerfile` at a real file owned by that descendant:
-
-```yaml
-jobs:
-  api:
-    uses: ./.github/workflows/⚡reusable-docker.yaml
-    secrets: inherit
-    with:
-      image_name: api
-      dockerfile: ./infra/<image>.Dockerfile
-      version: ${{ github.ref_name }} # cd.yaml only
-```
+Each image is one caller job — there is **no cap**. Add it to every caller
+workflow in which that image should be built or published, pass its Dockerfile
+and image values through the reusable workflow's declared inputs, and keep
+repository-specific branching out of the reusable workflow.
 
 ### Configuration (`⚡reusable-docker.yaml` inputs)
 

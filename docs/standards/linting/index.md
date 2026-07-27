@@ -23,25 +23,14 @@ hooks and pinned tools run locally and remotely.
 
 `nix/pre-commit.nix` owns the hooks. It is the only place that lists them, and
 it stays correct as hooks are added or removed — read it rather than any copy.
-
-Every hook is one attribute of the `hooks` attrset:
-
-```nix
-a-shellcheck = {
-  enable = true; # skipped when false
-  name = "Shellcheck"; # label shown while the hook runs
-  entry = "${packages.shellcheck}/bin/shellcheck"; # what actually runs
-  files = ".*\\.sh$"; # regex selecting the paths that trigger it
-  pass_filenames = true; # matched paths are appended to `entry`
-  language = "system";
-};
-```
+Each attribute of its `hooks` attrset is one hook.
 
 Read an entry like this:
 
 - the attribute name is the hook id you pass to `pre-commit run <hook-id>`;
-  repository-owned hooks carry the `a-` prefix, so
-  `rg '^\s+a-\S+ =' nix/pre-commit.nix` lists them all;
+  repository-defined validators carry the `a-` prefix, so
+  `rg '^\s+a-\S+ =' nix/pre-commit.nix` lists those validators. Read the full
+  `hooks` attrset to see every enabled hook, including unprefixed ones;
 - `entry` names the enforcement — a `validator "…"` call points at the script
   under `scripts/validate/` that holds the rule, and a `${packages.…}/bin/…`
   path points at a Nix-provided tool;
@@ -52,8 +41,8 @@ Read an entry like this:
 - `stages` selects a non-default git stage — a hook without it runs on
   `pre-commit`.
 
-Formatting is delegated: the `treefmt` hook runs the formatter built by
-`nix/fmt.nix`, which owns the per-language formatter list.
+Formatter configuration is owned by `nix/fmt.nix`; read it together with the
+corresponding hook definition for the current formatter set.
 
 ## Configuration rules
 

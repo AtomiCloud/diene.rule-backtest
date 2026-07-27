@@ -70,22 +70,23 @@ echo "✅ Done"
 
 ## File Location
 
-All shell scripts live in `scripts/` at the project root. GitHub workflows invoke
-`scripts/ci/*` directly; Taskfiles may invoke `scripts/local/*` but never CI
-scripts.
+All shell scripts live in `scripts/` at the project root, grouped by who is
+allowed to invoke them. GitHub workflows invoke `scripts/ci/*` directly;
+Taskfiles may invoke `scripts/local/*` but never CI scripts.
 
-```
-scripts/
-├── ci/
-│   ├── setup.sh          # CI setup stub
-│   ├── pre-commit.sh     # Pre-commit hooks
-│   ├── docker.sh         # Image build and publish
-│   ├── helm.sh           # Chart validation and publish
-│   └── release.sh        # Release process
-├── local/                # Developer-facing helpers
-├── release/              # Release-time helpers
-└── validate/             # Repository-owned policy checks
-```
+`scripts/` itself owns the current inventory — it is deliberately not copied
+here. To see what exists and who calls it:
+
+- `rg --files scripts` lists every script and the group directory it sits in;
+- `rg -n 'scripts/' .github/workflows` shows which workflow step invokes a CI
+  script;
+- `rg -n 'scripts/' Taskfile.yaml tasks` shows which task invokes a local or
+  release script; and
+- `rg -n 'scripts/validate' nix/pre-commit.nix` shows which validator a
+  pre-commit hook enforces.
+
+A new script belongs in the group that matches its caller, and it is not
+reachable until that caller is wired up.
 
 ## Summary
 

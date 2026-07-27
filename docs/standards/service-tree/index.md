@@ -114,17 +114,20 @@ labels:
 
 ### Nix Store Cache
 
-Nix jobs use a single shared store cache — **not** per-service — to save cache space:
+Cache tagging for Nix jobs is enforced in code, not described here.
+`scripts/validate/cache-tags.sh` derives the required tag for each job and fails the
+build on anything else — read it for how a tag is derived and how many a job may carry.
+A workflow job's `runs-on:` list owns the tag that job actually carries.
 
-```yaml
-nscloud-cache-tag-atomi-nix-store-cache-linux-amd64
-```
+The process rule is that cache namespacing is not a per-service decision: change the
+validator if the namespacing policy needs to change, never a single job's tag.
 
 ### Platform / Service usage
 
 The platform and service identify the service in the LPSM tree and appear in published
-artifact names, e.g. the Docker image name `test-platform-test-service`. They are **not**
-passed as reusable-workflow inputs (the shared cache makes that unnecessary).
+artifact names. The reusable workflows' `on.workflow_call.inputs` blocks own which values
+callers may pass; read them to see whether an identity value is an input at all, rather
+than relying on a list here.
 
 ## Trigger Words
 
@@ -138,12 +141,12 @@ When you see these terms, the service-tree convention applies:
 
 ## Summary
 
-| Aspect        | Pattern                                               |
-| ------------- | ----------------------------------------------------- |
-| **Format**    | L-C-P-S-M (LCPSM) or L-P-S-M (LPSM)                   |
-| **Landscape** | Pokemon theme (environment)                           |
-| **Cluster**   | Gemstone theme                                        |
-| **Platform**  | Functional group theme                                |
-| **Service**   | Element theme (periodic table)                        |
-| **Module**    | Free-form                                             |
-| **Cache key** | `nscloud-cache-tag-atomi-nix-store-cache-{os}-{arch}` |
+| Aspect        | Pattern                                                  |
+| ------------- | -------------------------------------------------------- |
+| **Format**    | L-C-P-S-M (LCPSM) or L-P-S-M (LPSM)                      |
+| **Landscape** | Pokemon theme (environment)                              |
+| **Cluster**   | Gemstone theme                                           |
+| **Platform**  | Functional group theme                                   |
+| **Service**   | Element theme (periodic table)                           |
+| **Module**    | Free-form                                                |
+| **Cache key** | Derived and enforced by `scripts/validate/cache-tags.sh` |

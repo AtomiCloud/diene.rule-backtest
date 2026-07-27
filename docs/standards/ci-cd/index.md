@@ -9,63 +9,47 @@ GitHub Actions supplies triggers, permissions, runners, and inputs. Repository
 logic stays in executable `scripts/ci/*.sh` files and runs through the matching
 Nix shell.
 
-## Workflow split
+## Reading the workflow topology
 
-| Workflow  | Trigger                            | Responsibility                         |
-| --------- | ---------------------------------- | -------------------------------------- |
-| `CI`      | pushes, pull requests, manual runs | pre-commit, Docker, and Helm lanes     |
-| `Release` | successful `CI` run on `main`      | semantic versioning and GitHub release |
-| `CD`      | one `v*.*.*` tag pattern           | versioned Docker image and Helm chart  |
+`.github/workflows/` owns the current pipeline — it is deliberately not copied
+here. List the workflow files with `rg --files .github/workflows`, then read
+each file at the point it owns:
 
-Callers grant permissions, pass only repository-specific values, and use
-`secrets: inherit`. Reusable workflows own setup and invoke exactly one existing
-CI script.
+- `on:` defines triggers and whether a workflow is callable;
+- a caller's `jobs:` map defines the jobs that exist and each job's `uses:`
+  target;
+- a reusable workflow's `jobs:` map defines its setup and command; and
+- the script named in that command owns the executable CI logic.
 
-## Reusable workflows
-
-- `⚡reusable-precommit.yaml` runs `scripts/ci/pre-commit.sh` in `.#ci`.
-- `⚡reusable-docker.yaml` runs `scripts/ci/docker.sh` in `.#cd`.
-- `⚡reusable-helm.yaml` runs `scripts/ci/helm.sh` in `.#cd`.
-- `⚡reusable-release.yaml` runs `scripts/ci/release.sh` in `.#releaser`.
-
-`AtomiCloud/actions.setup-nix@v3` checks out the repository, so do not add an
-adjacent `actions/checkout`. Docker additionally uses
-`AtomiCloud/actions.setup-docker@v2`.
+Callers grant permissions, pass repository-specific values, and use
+`secrets: inherit`. Follow a caller job's `uses:` reference to understand the
+reusable workflow it invokes rather than maintaining a second workflow list
+here.
 
 ## Pins and runners
 
-Trusted actions (`AtomiCloud/`, `actions/`, `codecov/`, and `docker/`) use major
-pins. Every other action uses an exact 40-character SHA plus its tag in a
-trailing comment. Classification lives in `config/action-trust.json`.
+`config/action-trust.json` owns the action-trust classification, and each
+workflow's `uses:` entries own its current pins. Consult both when adding or
+updating an action rather than copying their contents into documentation.
 
-Every nscloud Nix job carries exactly one shared tag:
-
-```text
-nscloud-cache-tag-atomi-nix-store-cache-linux-amd64
-```
-
-The organization stays constant; only runner OS and architecture vary. Never
-introduce per-platform or per-service cache tags.
+Each job's `runs-on`, setup-action inputs, and cache configuration own its
+runner and cache behavior. Preserve the shared-cache policy when changing a
+job, but read the job configuration for the current tag and platform values.
 
 ## Local reproduction
 
-Use the same entry points as CI:
-
-```bash
-nix develop .#ci -c ./scripts/ci/pre-commit.sh
-nix develop .#cd -c ./scripts/ci/docker.sh
-nix develop .#cd -c ./scripts/ci/helm.sh
-```
-
-The Docker and Helm scripts build locally by default. Their reusable workflows
-set the documented environment contract to enable publishing.
+To reproduce a job locally, follow its `uses:` target to the reusable workflow,
+then run the command in that workflow's `run:` entry from the declared Nix
+shell. The reusable workflow and its called script are authoritative for the
+current shell, command, and environment contract.
 
 ## Artifact publishing
 
-Docker and Helm callers pass per-repository image or chart values through
-workflow `with:` inputs. Empty release versions produce commit builds; CD passes
-the tag as the version. Add another image or chart as another caller job rather
-than putting repository-specific branching into the reusable workflow.
+Reusable workflows declare their caller contract under
+`on.workflow_call.inputs`; caller jobs supply the artifact-specific values under
+`with:`. Read those files for the current input names and version behavior. Add
+another image or chart as another caller job rather than putting
+repository-specific branching into a reusable workflow.
 
 Release execution is wired now but awaits the C2 step-2p `tools/releaser` fold;
 the workspace does not claim a working `releaser` binary before then.

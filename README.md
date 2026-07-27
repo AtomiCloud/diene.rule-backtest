@@ -8,7 +8,7 @@ Diene's reproducible development environment is managed by Nix. Run `direnv allo
 <!-- ### workspace -->
 <!-- #### source: workspace -->
 
-This branch is the all-features workspace baseline inherited by every downstream sample: split CI/CD, Docker, Helm, secrets, release configuration, validators, standards, and vendored agent-skill synchronization.
+This branch is the all-features workspace baseline inherited by every downstream sample. It does not list what is enabled here: the standards below, together with the configuration they point at, own the current capability surface — read them for what this workspace actually ships.
 
 ## Commands
 

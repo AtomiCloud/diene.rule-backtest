@@ -50,3 +50,28 @@ fix must be made at the source and re-pulled rather than forked here.
 **Note**: the duplicate binary declarations this repository currently carries
 live in the `nix-2605` block of `nix/packages.nix`, which is
 `#### source: workspace` — those are local fixes, not part of this entry.
+
+### 2. `docs/standards/nix/index.md` — replace the live Nix topology snapshot with source navigation
+
+**File**: `docs/standards/nix/index.md` (upstream-owned; it is a rename of the
+chain-root Nix standard).
+
+**What**: The Quick Reference, file-by-file wiring explanation, data-flow
+diagram, and configuration-state assertions currently enumerate the repository's
+Nix modules, imports, environment groups, shells, formatters, hooks, and
+`.envrc` behavior. Replace those snapshots with a navigation procedure:
+
+- read `flake.nix` for the current inputs, imports, and outputs;
+- follow its imported `nix/*.nix` modules to see the current package, group,
+  shell, formatting, and hook configuration; and
+- read `.envrc` for the loaded shell and directory-local behavior.
+
+Keep durable process guidance and clearly generic examples, but do not maintain
+a second inventory or wiring diagram in the document.
+
+**Why**: REVIEW-RULES.md Rule 2 requires documentation to point at the
+artifact that owns extendable configuration rather than restating it. The Nix
+topology can change independently whenever a module, group, shell, formatter,
+or hook is added or removed. This correction benefits every consumer of the
+upstream standard, so Rule 1 requires it to land upstream and be re-pulled
+rather than forked here.

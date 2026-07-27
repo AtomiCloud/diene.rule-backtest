@@ -4,12 +4,11 @@ Helm conventions for Kubernetes chart packaging and deployment.
 
 ## Structure
 
-Charts live under `infra/`, one directory each. The baseline ships a single
-root chart, `infra/root_chart/`:
-
-- `Chart.yaml` — chart metadata
-- `values.yaml` — default values
-- `templates/` — Kubernetes manifest templates
+Charts live under `infra/`, one directory each. The chart set is owned by the
+filesystem and task/workflow configuration, not this document: find it with
+`rg --files -g 'Chart.yaml' infra`, then use each result's directory as that
+chart's root. Within a chart, Helm's `Chart.yaml`, `values.yaml`, and
+`templates/` provide its metadata, defaults, and manifests.
 
 ## Local development
 
@@ -21,41 +20,23 @@ the sets that currently exist, or read that file: each keyed block names its
 `CHART` in `vars:`. The `template` and `debug` tasks forward extra
 `helm template` arguments passed after `--`.
 
-Chart linting is available directly and also runs in `pls lint`. Generated chart
-docs are enforced by the `helm-docs` pre-commit hook.
+`nix/pre-commit.nix` owns the enabled chart linting and documentation hooks;
+read it for the current gate set. `pls lint` runs the complete enabled hook set.
 
 ## CI/CD release structure
 
-Publishing is driven by the `⚡reusable-helm.yaml` reusable workflow, called from `ci.yaml`
-(every commit) and `cd.yaml` (release tag):
-
-1. The reusable workflow uses `AtomiCloud/actions.setup-nix` and runs inside `nix develop .#cd`,
-   so `helm`/`yq` come from the Nix store. The store is restored from the shared
-   `nscloud-cache-tag-atomi-nix-store-cache-linux-amd64` (one cache for all Nix jobs — no per-service keys),
-   which is why Helm needs Nix while Docker does not.
-2. It runs `./scripts/ci/helm.sh <chart_path> [version]`:
-   - **CI** (no version) → publishes `v0.0.0-<sha6>-<branch>`, with `appVersion` set to the
-     commit version.
-   - **CD** (version = the git tag) → publishes that release semver.
-3. Charts are pushed (OCI) to `${DOMAIN}/${GITHUB_REPO_REF}` (defaults to
-   `ghcr.io/<owner>/<repo>`).
-
-In CI, Helm linting runs through the pre-commit hook (not a separate job).
+The caller workflows, `.github/workflows/⚡reusable-helm.yaml`, and
+`scripts/ci/helm.sh` own the current publishing topology, setup, cache,
+versioning, and registry behavior. Trace a caller job's `uses:` reference to
+the reusable workflow, then follow its command into the script; those artifacts
+are authoritative for the values that apply now.
 
 ### Adding more charts
 
-Each chart is one caller job — there is **no cap**. Add a job to both `ci.yaml`
-and `cd.yaml`, pointing `chart_path` at a chart that exists in that descendant:
-
-```yaml
-jobs:
-  worker-chart:
-    uses: ./.github/workflows/⚡reusable-helm.yaml
-    secrets: inherit
-    with:
-      chart_path: ./infra/<chart>
-      version: ${{ github.ref_name }} # cd.yaml only
-```
+Each chart is one caller job — there is **no cap**. Add it to every caller
+workflow in which that chart should be built or published, pass the chart's
+directory through the reusable workflow's declared input, and keep
+repository-specific branching out of the reusable workflow.
 
 ### Configuration (`⚡reusable-helm.yaml` inputs)
 

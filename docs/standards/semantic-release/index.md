@@ -38,16 +38,13 @@ hand.
 
 ## Configuration
 
-The base plugin order is fixed:
+`atomi_release.yaml` owns the plugin sequence, versions, and plugin-specific
+configuration. Inspect its `plugins:` entries for the current release artifacts
+and behavior rather than copying them here:
 
-1. `@semantic-release/changelog`
-2. `@semantic-release/exec`
-3. `@semantic-release/git`
-4. `@semantic-release/github`
-
-Plugin versions are pinned in `atomi_release.yaml`. The exec plugin updates
-`VERSION`; the git plugin commits `Changelog.md`, `VERSION`, and the generated
-commit-conventions document.
+```bash
+yq '.plugins[] | {"module": .module, "version": .version, "config": .config}' atomi_release.yaml
+```
 
 The commit-type vocabulary lives in the same file under `types:`; it is not
 restated here. Read it with:
@@ -64,12 +61,11 @@ so the vocabularies cannot drift independently.
 
 ## Workflow
 
-1. `CI` completes successfully on `main`.
-2. `release.yaml` starts through `workflow_run` with concurrency group
-   `release`.
-3. `scripts/ci/release.sh` runs inside `nix develop .#releaser`.
-4. `releaser release -c atomi_release.yaml` calculates the version, updates the
-   changelog and generated files, creates the tag, and publishes the GitHub
-   release.
+`.github/workflows/release.yaml`, the reusable workflow it invokes, and
+`scripts/ci/release.sh` own the current release graph. Read the workflow's
+`on:` and `jobs:` blocks for its trigger, gate, and concurrency; follow its
+`uses:` or `run:` entry to see the current shell and release command. The
+script and `atomi_release.yaml` own the resulting version, generated artifacts,
+tag, and publication behavior.
 
 Actual release execution remains gated on the C2 step-2p `tools/releaser` fold.
