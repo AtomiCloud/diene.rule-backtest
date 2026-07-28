@@ -1,5 +1,3 @@
-# ### workspace-docker
-# #### source: workspace
 version: '3'
 
 vars:
