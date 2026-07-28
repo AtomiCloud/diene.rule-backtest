@@ -24,27 +24,27 @@ through `c6046ac`) and this repo's own workspace spine, starting at `f74cf31`
 All files changed in this compliance pass, plus every file under `docs/`
 (Rule 1's mandatory doc-audit scope):
 
-| File | Classification | Basis |
-| --- | --- | --- |
-| `nix/packages.nix` | workspace | edited region has explicit `# ### workspace` / `# #### source: workspace` markers |
-| `nix/env.nix` | workspace | edited regions (`dev`, `lint`, `main` groups) have explicit `# ### workspace-*` / `# #### source: workspace` markers |
-| `nix/pre-commit.nix` | workspace | edited regions (`validator-runtime`/`validator`, `a-helm-lint`) confirmed via `git diff c6046ac f74cf31 -- nix/pre-commit.nix` to be added fresh at `f74cf31`, absent from the last upstream-line revision |
-| `tasks/Taskfile.docker.yaml` | workspace | added (`A`) at `f74cf31` |
-| `tasks/Taskfile.helm.yaml` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/docker/index.md` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/helm/index.md` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/taskfile/index.md` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/linting/index.md` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/ci-cd/index.md` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/conventional-commits/index.md` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/semantic-release/index.md` | workspace | added (`A`) at `f74cf31` |
-| `docs/standards/shell-scripts/index.md` | workspace | added (`A`) at `f74cf31` |
-| `README.md` | mixed, explicitly marked | edited region (`## Commands`) falls inside the file's own `<!-- ### workspace --><!-- #### source: workspace -->` marked block |
-| `docs/standards/nix/index.md` | **upstream** (mixed file) | see defect record below — edit reverted |
-| `docs/developer/CommitConventions.md` | workspace | added (`A`) at `f74cf31`; not edited (generated file, already points to itself correctly) |
-| `docs/domain/README.md` | workspace | added (`A`) at `f74cf31`, further modified at `442d808`; not edited (reviewed, no Rule 2 violation) |
-| `docs/standards/infisical/index.md` | workspace | added (`A`) at `f74cf31`; not edited (reviewed, no Rule 2 violation) |
-| `docs/standards/service-tree/index.md` | workspace | added (`A`) at `f74cf31`; not edited (reviewed, process/naming convention content, not an inventory) |
+| File                                           | Classification            | Basis                                                                                                                                                                                                      |
+| ---------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nix/packages.nix`                             | workspace                 | edited region has explicit `# ### workspace` / `# #### source: workspace` markers                                                                                                                          |
+| `nix/env.nix`                                  | workspace                 | edited regions (`dev`, `lint`, `main` groups) have explicit `# ### workspace-*` / `# #### source: workspace` markers                                                                                       |
+| `nix/pre-commit.nix`                           | workspace                 | edited regions (`validator-runtime`/`validator`, `a-helm-lint`) confirmed via `git diff c6046ac f74cf31 -- nix/pre-commit.nix` to be added fresh at `f74cf31`, absent from the last upstream-line revision |
+| `tasks/Taskfile.docker.yaml`                   | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `tasks/Taskfile.helm.yaml`                     | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/docker/index.md`               | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/helm/index.md`                 | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/taskfile/index.md`             | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/linting/index.md`              | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/ci-cd/index.md`                | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/conventional-commits/index.md` | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/semantic-release/index.md`     | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `docs/standards/shell-scripts/index.md`        | workspace                 | added (`A`) at `f74cf31`                                                                                                                                                                                   |
+| `README.md`                                    | mixed, explicitly marked  | edited region (`## Commands`) falls inside the file's own `<!-- ### workspace --><!-- #### source: workspace -->` marked block                                                                             |
+| `docs/standards/nix/index.md`                  | **upstream** (mixed file) | see defect record below — edit reverted                                                                                                                                                                    |
+| `docs/developer/CommitConventions.md`          | workspace                 | added (`A`) at `f74cf31`; not edited (generated file, already points to itself correctly)                                                                                                                  |
+| `docs/domain/README.md`                        | workspace                 | added (`A`) at `f74cf31`, further modified at `442d808`; not edited (reviewed, no Rule 2 violation)                                                                                                        |
+| `docs/standards/infisical/index.md`            | workspace                 | added (`A`) at `f74cf31`; not edited (reviewed, no Rule 2 violation)                                                                                                                                       |
+| `docs/standards/service-tree/index.md`         | workspace                 | added (`A`) at `f74cf31`; not edited (reviewed, process/naming convention content, not an inventory)                                                                                                       |
 
 ## Rule 1 defect records
 
@@ -53,10 +53,9 @@ All files changed in this compliance pass, plus every file under `docs/`
 - **What**: The file (originally `docs/developer/standard/nix.md`, renamed to
   its current path by the workspace-spine commit `f74cf31` with no content
   change — confirmed byte-identical via `diff` against the pre-rename
-  upstream revision at `3b4188a`) ends with a dead link:
-  `- **Reference**: \`.claude/skills/nix/reference.md\` - File patterns and examples`.
-  `.claude/skills/nix/reference.md` does not exist (only `.claude/skills/nix/SKILL.md`
-  is present).
+  upstream revision at `3b4188a`) ends with a dead link to a "Reference"
+  document at `.claude/skills/nix/reference.md`. That path does not exist —
+  only `.claude/skills/nix/SKILL.md` is present.
 - **Why not fixed in place**: The content is upstream-owned — it was authored
   on the upstream chain (present already at `3b4188a`, before the workspace
   spine existed) and only relocated, not rewritten, by the workspace commit.
