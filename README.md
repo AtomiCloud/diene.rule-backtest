@@ -57,3 +57,31 @@ contributor docs, …) were **not** backtested; they're one-off edits, not rules
 Detail pages: [backtest index](https://diene-docs.kirinnee.workers.dev/backtest) ·
 [workspace rules](https://diene-docs.kirinnee.workers.dev/backtest-workspace-rules) ·
 [marker rule](https://diene-docs.kirinnee.workers.dev/backtest-marker-rule)
+
+---
+
+# FINAL ROUND (round 4 — ambient delivery, all four rules pass)
+
+This round the rules were never in the prompt: each repo's own CLAUDE.md pointed at
+`REVIEW-RULES.md`, and the applier was only told "comply with the repo's own
+instructions". All four rules passed on all four models. GLM-5.2 was dropped (tooling
+credential-cache bug; user's call).
+
+**Final rule texts:**
+[workspace rules (final)](https://github.com/AtomiCloud/diene.rule-backtest/blob/before-workspace-v4/REVIEW-RULES.md) ·
+[marker rule (final)](https://github.com/AtomiCloud/diene.rule-backtest/blob/before-markers-v3/REVIEW-RULES.md)
+
+| Test | Model | Full diff |
+|---|---|---|
+| Workspace rules (final) | Opus 5 | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-workspace-v4...after-workspace-v4-opus5) |
+| Workspace rules (final) | Sonnet 5 | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-workspace-v4...after-workspace-v4-sonnet5) |
+| Workspace rules (final) | GPT-5.6-terra | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-workspace-v4...after-workspace-v4-terra) |
+| Workspace rules (final) | GPT-5.6-sol | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-workspace-v4...after-workspace-v4-sol) |
+| Marker rule (final) | Opus 5 | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-markers-v3...after-markers-v3-opus5) |
+| Marker rule (final) | Sonnet 5 | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-markers-v3...after-markers-v3-sonnet5) |
+| Marker rule (final) | GPT-5.6-terra | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-markers-v3...after-markers-v3-terra) |
+| Marker rule (final) | GPT-5.6-sol | [compare](https://github.com/AtomiCloud/diene.rule-backtest/compare/before-markers-v3...after-markers-v3-sol) |
+
+Marker rule: all four models produced **byte-identical** fully-compliant diffs.
+Workspace rules: all four hit every item; the package trim was **identical across all
+four** for the first time.
