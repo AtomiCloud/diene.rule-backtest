@@ -4,7 +4,7 @@ Helm conventions for Kubernetes chart packaging and deployment.
 
 ## Structure
 
-The root chart lives in `infra/root_chart/`:
+Charts live under `infra/` as directories; the root chart is `infra/root_chart/`:
 
 - `Chart.yaml` — chart metadata
 - `values.yaml` — default values
@@ -12,14 +12,10 @@ The root chart lives in `infra/root_chart/`:
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
-
-| Command             | What it does                                                |
-| ------------------- | ----------------------------------------------------------- |
-| `pls helm:template` | Render the chart (pass extra `helm template` args via `--`) |
-| `pls helm:debug`    | Render with `--debug`                                       |
-| `pls helm:deps`     | Build chart dependencies                                    |
-| `pls helm:lint`     | Lint the root chart                                         |
+Local work uses Taskfile one-liners (these never call the CI scripts). Each chart
+gets its own `<chart-directory-name>:deps` / `:lint` / `:template` / `:debug` set —
+run `pls --list-all` or read `tasks/Taskfile.helm.yaml` for the current set (the
+root chart's tasks are namespaced `root_chart:*`, e.g. `pls helm:root_chart:lint`).
 
 Chart linting is available directly and also runs in `pls lint`. Generated chart
 docs are enforced by the `helm-docs` pre-commit hook.

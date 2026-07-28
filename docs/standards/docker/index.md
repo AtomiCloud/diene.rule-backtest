@@ -1,27 +1,24 @@
 # Docker
 
-Docker conventions for containerized builds and deployments. Images are built from
-`infra/Dockerfile`.
+Docker conventions for containerized builds and deployments. Dockerfiles live under
+`infra/`; there is no cap on how many a workspace declares.
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
-
-| Command            | What it does                                       |
-| ------------------ | -------------------------------------------------- |
-| `pls docker:build` | Build the image locally as `diene-workspace:local` |
-| `pls docker:run`   | Run the built image                                |
-| `pls docker:clean` | Remove the local image                             |
+Local work uses Taskfile one-liners (these never call the CI scripts). Each
+Dockerfile gets its own `build:<name>` / `run:<name>` / `clean:<name>` trio, named
+after the Dockerfile's basename (a bare `infra/Dockerfile` becomes `main`) — run
+`pls --list-all` or read `tasks/Taskfile.docker.yaml` for the current set.
 
 Pass an optional tag **suffix** after `--`; it is appended to the `:local` tag:
 
 ```bash
-pls docker:build            # -> diene-workspace:local
-pls docker:build -- 1       # -> diene-workspace:local-1
-pls docker:build -- hello   # -> diene-workspace:local-hello
+pls docker:build:main            # -> diene-workspace:local
+pls docker:build:main -- 1       # -> diene-workspace:local-1
+pls docker:build:main -- hello   # -> diene-workspace:local-hello
 ```
 
-`run` and `clean` take the same suffix so they act on the image you built.
+`run:<name>` and `clean:<name>` take the same suffix so they act on the image you built.
 
 ## CI/CD release structure
 
