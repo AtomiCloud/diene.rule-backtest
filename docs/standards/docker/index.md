@@ -1,70 +1,41 @@
 # Docker
 
-Docker conventions for containerized builds and deployments. Images are built from
-`infra/Dockerfile`.
+Docker conventions for containerized builds and deployments. Dockerfiles live under
+[`infra/`](../../../infra) — there may be several, and each is built by its own task
+and its own CI caller job rather than from a single fixed path.
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
-
-| Command            | What it does                                       |
-| ------------------ | -------------------------------------------------- |
-| `pls docker:build` | Build the image locally as `diene-workspace:local` |
-| `pls docker:run`   | Run the built image                                |
-| `pls docker:clean` | Remove the local image                             |
-
-Pass an optional tag **suffix** after `--`; it is appended to the `:local` tag:
-
-```bash
-pls docker:build            # -> diene-workspace:local
-pls docker:build -- 1       # -> diene-workspace:local-1
-pls docker:build -- hello   # -> diene-workspace:local-hello
-```
-
-`run` and `clean` take the same suffix so they act on the image you built.
+Local image builds run through the Docker tasks in
+[`tasks/Taskfile.docker.yaml`](../../../tasks/Taskfile.docker.yaml); run
+`pls --list-all` for the current set. There is one build task per Dockerfile, keyed
+by the artifact name — a bare `infra/Dockerfile` is `pls build:main`, and
+another Dockerfile uses `pls build:<basename without .Dockerfile>`. These tasks never
+call the CI scripts.
 
 ## CI/CD release structure
 
-Publishing is driven by the `⚡reusable-docker.yaml` reusable workflow, called from `ci.yaml`
-(every commit) and `cd.yaml` (release tag):
-
-1. The reusable workflow sets up the builder with `AtomiCloud/actions.setup-docker` — a
-   Namespace (nscloud) backed buildx builder with managed layer caching, so you do **not**
-   manage the cache yourself.
-2. It runs `./scripts/ci/docker.sh [version]`:
-   - **CI** (no version) → pushes `<sha6>-<branch>`, `<branch>`, and `latest` (on the default
-     branch).
-   - **CD** (version = the git tag) → also pushes the semver tag. The buildx cache is warm, so
-     this is effectively a re-tag rather than a rebuild.
-3. Images are pushed to `${DOMAIN}/${GITHUB_REPO_REF}/<image_name>` (defaults to
-   `ghcr.io/<owner>/<repo>/<image_name>`).
+The Docker caller and reusable workflow definitions in
+[`.github/workflows/`](../../../.github/workflows), together with the matching
+entry point in [`scripts/ci/`](../../../scripts/ci), own the current build setup,
+tag policy, registry destination, and publish contract. Read those sources for the
+current behavior.
 
 ### Adding more images
 
-Each image is one caller job — there is **no cap**. Add a job to both `ci.yaml`
-and `cd.yaml`, pointing `dockerfile` at a real file owned by that descendant:
+Each Dockerfile gets one caller job. Add an artifact-specific caller to the relevant
+delivery workflows, while keeping reusable workflow logic free of
+artifact-specific branching.
 
-```yaml
-jobs:
-  api:
-    uses: ./.github/workflows/⚡reusable-docker.yaml
-    secrets: inherit
-    with:
-      image_name: api
-      dockerfile: ./infra/<image>.Dockerfile
-      version: ${{ github.ref_name }} # cd.yaml only
-```
+### Configuration
 
-### Configuration (`⚡reusable-docker.yaml` inputs)
-
-| Input        | Required | Default                   | Purpose                    |
-| ------------ | -------- | ------------------------- | -------------------------- |
-| `image_name` | yes      | —                         | image repository name      |
-| `dockerfile` | no       | `Dockerfile`              | path to the Dockerfile     |
-| `context`    | no       | `.`                       | build context              |
-| `platform`   | no       | `linux/arm64,linux/amd64` | target platforms           |
-| `version`    | no       | —                         | release semver (set on CD) |
+The reusable Docker workflow's inputs — their names, defaults, and which are
+required — are defined in the `workflow_call:` block of its file in
+[`.github/workflows/`](../../../.github/workflows) (`⚡reusable-docker.yaml`). Read
+that block for the authoritative input contract.
 
 ## Linting
 
-There is no Dockerfile lint step.
+The configured Docker checks are defined in
+[`nix/pre-commit.nix`](../../../nix/pre-commit.nix) and the workflow files; consult
+those sources instead of a duplicated inventory here.

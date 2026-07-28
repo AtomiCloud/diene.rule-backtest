@@ -19,22 +19,14 @@ nix develop .#ci -c ./scripts/ci/pre-commit.sh
 The first two commands are the local entry points. CI uses the third so the same
 hooks and pinned tools run locally and remotely.
 
-## Hook inventory
+## Hook configuration
 
-The workspace owns these mechanisms:
-
-- treefmt: actionlint, nixfmt, prettier, and shfmt;
-- trusted-major and non-trusted-SHA GitHub Action pins;
-- shared nscloud cache-tag shape;
-- executable shell-script permissions;
-- Helm docs and chart linting;
-- Infisical full-tree and staged-diff scans;
-- many-owner keyed-block structure;
-- nixpkgs snapshot, lock, registry, and channel consistency;
-- release schema, D3 type vocabulary, workflow trigger, concurrency, and names;
-- shellcheck;
-- vendored-skill freshness; and
-- workflow job-to-script wiring.
+The authoritative set of gates is defined in
+[`nix/pre-commit.nix`](../../../nix/pre-commit.nix); the generated
+`.pre-commit-config.yaml` is a build output, not the source. Read
+`nix/pre-commit.nix` for the current hooks — each hook names its `entry` (the script
+or tool it runs) and the `files` pattern it applies to. The list is not restated
+here, because it changes whenever a hook is added or removed.
 
 The commit-msg stage also registers
 `releaser lint-commit -c atomi_release.yaml`. Its binary becomes available when

@@ -12,12 +12,11 @@ This branch is the all-features workspace baseline inherited by every downstream
 
 ## Commands
 
-- `pls setup` — synchronize installed diene package skills.
-- `pls lint` — run every pre-commit gate.
-- `pls docker:build` — build the local stub image.
-- `pls helm:lint` / `pls helm:template` — validate or render the root chart.
-- `pls secret:scan` — scan tracked content for secrets.
-- `pls skills:sync` — rebuild `.claude/skills/vendor/` from installed packages.
+`pls` is the task runner. Run `pls --list-all` for the authoritative task surface, or
+read [`Taskfile.yaml`](Taskfile.yaml) and the included task files under
+[`tasks/`](tasks) — each task's `desc:` documents it. Build artifacts (Dockerfiles,
+Helm charts) live under [`infra/`](infra) and may be plural. See
+[Taskfile conventions](docs/standards/taskfile/index.md).
 
 ## Standards
 

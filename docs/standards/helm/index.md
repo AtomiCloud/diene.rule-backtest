@@ -4,65 +4,45 @@ Helm conventions for Kubernetes chart packaging and deployment.
 
 ## Structure
 
-The root chart lives in `infra/root_chart/`:
-
-- `Chart.yaml` — chart metadata
-- `values.yaml` — default values
-- `templates/` — Kubernetes manifest templates
+Helm charts live under [`infra/`](../../../infra) — there may be several. Each chart
+follows the standard Helm layout (`Chart.yaml` for metadata, `values.yaml` for
+defaults, `templates/` for manifests) and is linted and published by its own task
+and CI caller job rather than from a single fixed path.
 
 ## Local development
 
-Local work uses Taskfile one-liners (these never call the CI scripts):
+Local chart work runs through the chart tasks in
+[`tasks/Taskfile.helm.yaml`](../../../tasks/Taskfile.helm.yaml); run `pls --list-all`
+for the current set. Tasks are keyed `<chart directory>:<verb>` — e.g. `pls
+root_chart:lint` and `pls root_chart:template` (extra `helm template` arguments pass
+through after `--`). These tasks never call the CI scripts.
 
-| Command             | What it does                                                |
-| ------------------- | ----------------------------------------------------------- |
-| `pls helm:template` | Render the chart (pass extra `helm template` args via `--`) |
-| `pls helm:debug`    | Render with `--debug`                                       |
-| `pls helm:deps`     | Build chart dependencies                                    |
-| `pls helm:lint`     | Lint the root chart                                         |
-
-Chart linting is available directly and also runs in `pls lint`. Generated chart
-docs are enforced by the `helm-docs` pre-commit hook.
+The task and local-gate surfaces are defined in
+[`tasks/Taskfile.helm.yaml`](../../../tasks/Taskfile.helm.yaml) and
+[`nix/pre-commit.nix`](../../../nix/pre-commit.nix); consult those sources rather
+than a duplicated gate inventory here.
 
 ## CI/CD release structure
 
-Publishing is driven by the `⚡reusable-helm.yaml` reusable workflow, called from `ci.yaml`
-(every commit) and `cd.yaml` (release tag):
-
-1. The reusable workflow uses `AtomiCloud/actions.setup-nix` and runs inside `nix develop .#cd`,
-   so `helm`/`yq` come from the Nix store. The store is restored from the shared
-   `nscloud-cache-tag-atomi-nix-store-cache-linux-amd64` (one cache for all Nix jobs — no per-service keys),
-   which is why Helm needs Nix while Docker does not.
-2. It runs `./scripts/ci/helm.sh <chart_path> [version]`:
-   - **CI** (no version) → publishes `v0.0.0-<sha6>-<branch>`, with `appVersion` set to the
-     commit version.
-   - **CD** (version = the git tag) → publishes that release semver.
-3. Charts are pushed (OCI) to `${DOMAIN}/${GITHUB_REPO_REF}` (defaults to
-   `ghcr.io/<owner>/<repo>`).
-
-In CI, Helm linting runs through the pre-commit hook (not a separate job).
+The Helm caller and reusable workflow definitions in
+[`.github/workflows/`](../../../.github/workflows), together with the matching
+entry point in [`scripts/ci/`](../../../scripts/ci), own the current Nix setup,
+cache policy, versioning, registry destination, and publish contract. Read those
+sources for the current behavior. Local chart gates, including generated-doc checks,
+are defined in [`nix/pre-commit.nix`](../../../nix/pre-commit.nix).
 
 ### Adding more charts
 
-Each chart is one caller job — there is **no cap**. Add a job to both `ci.yaml`
-and `cd.yaml`, pointing `chart_path` at a chart that exists in that descendant:
+Each chart gets one caller job. Add an artifact-specific caller to the relevant
+delivery workflows, while keeping reusable workflow logic free of
+artifact-specific branching.
 
-```yaml
-jobs:
-  worker-chart:
-    uses: ./.github/workflows/⚡reusable-helm.yaml
-    secrets: inherit
-    with:
-      chart_path: ./infra/<chart>
-      version: ${{ github.ref_name }} # cd.yaml only
-```
+### Configuration
 
-### Configuration (`⚡reusable-helm.yaml` inputs)
-
-| Input        | Required | Default | Purpose                    |
-| ------------ | -------- | ------- | -------------------------- |
-| `chart_path` | yes      | —       | chart directory to publish |
-| `version`    | no       | —       | release semver (set on CD) |
+The reusable Helm workflow's inputs — their names, defaults, and which are required —
+are defined in the `workflow_call:` block of its file in
+[`.github/workflows/`](../../../.github/workflows) (`⚡reusable-helm.yaml`). Read that
+block for the authoritative input contract.
 
 ## Out of Scope
 

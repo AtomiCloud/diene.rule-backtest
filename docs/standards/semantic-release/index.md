@@ -38,34 +38,20 @@ hand.
 
 ## Configuration
 
-The base plugin order is fixed:
+The semantic-release plugin chain and its pinned versions are defined in
+`atomi_release.yaml`; read that file for the authoritative plugin order.
 
-1. `@semantic-release/changelog`
-2. `@semantic-release/exec`
-3. `@semantic-release/git`
-4. `@semantic-release/github`
-
-Plugin versions are pinned in `atomi_release.yaml`. The exec plugin updates
-`VERSION`; the git plugin commits `Changelog.md`, `VERSION`, and the generated
-commit-conventions document.
-
-The unified D3 commit-type vocabulary is:
-
-```text
-amend, build, chore, ci, config, dep, docs, feat, fix, perf, refactor, style, test
-```
-
-Both commit validation and release calculation consume this same configuration,
-so the vocabularies cannot drift independently.
+The commit-type vocabulary is also defined in `atomi_release.yaml` and surfaced in
+`docs/developer/CommitConventions.md`. Because both commit validation and release
+calculation consume that same configuration, the vocabularies cannot drift
+independently — read the config or the generated file rather than a copy here.
 
 ## Workflow
 
-1. `CI` completes successfully on `main`.
-2. `release.yaml` starts through `workflow_run` with concurrency group
-   `release`.
-3. `scripts/ci/release.sh` runs inside `nix develop .#releaser`.
-4. `releaser release -c atomi_release.yaml` calculates the version, updates the
-   changelog and generated files, creates the tag, and publishes the GitHub
-   release.
+The workflow files in [`.github/workflows/`](../../../.github/workflows) own the
+release trigger, branch filtering, and concurrency policy. The release entry point
+in [`scripts/ci/`](../../../scripts/ci) owns its Nix-shell invocation and release
+command. Read those sources to reproduce or change the current workflow sequence;
+it is not restated here because it changes with the workflow configuration.
 
 Actual release execution remains gated on the C2 step-2p `tools/releaser` fold.

@@ -19,4 +19,8 @@ current shell environment.
 
 ## Setup
 
-Run `pls setup` or [`scripts/local/secrets.sh`](../../../scripts/local/secrets.sh) to authenticate and fetch secrets.
+Run `pls secret:fetch` to fetch the selected environment into `.env`, or
+`pls secret:scan` to scan tracked content for secrets. Both tasks run
+[`scripts/local/secrets.sh`](../../../scripts/local/secrets.sh) (wired in
+[`tasks/Taskfile.secret.yaml`](../../../tasks/Taskfile.secret.yaml)); read that
+script for the authoritative fetch and scan behavior.
