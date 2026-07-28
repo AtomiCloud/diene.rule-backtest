@@ -53,3 +53,8 @@ See [docs/standards/shell-scripts/index.md](docs/standards/shell-scripts/index.m
 ## Taskfile conventions
 
 See [docs/standards/taskfile/index.md](docs/standards/taskfile/index.md).
+
+<!-- ### review-rules -->
+<!-- #### source: workspace -->
+
+Before changing any file, read and follow `REVIEW-RULES.md` at the repository root.
