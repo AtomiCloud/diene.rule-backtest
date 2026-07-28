@@ -2,21 +2,10 @@
 # #### source: workspace
 version: '3'
 
-vars:
-  IMAGE: diene-workspace:local
-
 tasks:
-  build:
-    desc: Build the local workspace image
+  build:main:
+    desc: Build the infra/Dockerfile image
+    vars:
+      IMAGE: diene-workspace:local
     cmds:
       - docker build -f infra/Dockerfile -t {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}} .
-
-  run:
-    desc: Run the local workspace image
-    cmds:
-      - docker run --rm {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}}
-
-  clean:
-    desc: Remove the local workspace image
-    cmds:
-      - docker image rm {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}} || true
