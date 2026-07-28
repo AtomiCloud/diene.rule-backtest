@@ -3,25 +3,25 @@
 version: '3'
 
 vars:
-  CHART: infra/root_chart
+  ROOT_CHART: infra/root_chart
 
 tasks:
-  deps:
-    desc: Build chart dependencies
+  root_chart:deps:
+    desc: Build root_chart dependencies
     cmds:
-      - helm dependency build {{.CHART}}
+      - helm dependency build {{.ROOT_CHART}}
 
-  lint:
-    desc: Lint the root chart
+  root_chart:lint:
+    desc: Lint root_chart
     cmds:
-      - helm lint {{.CHART}}
+      - helm lint {{.ROOT_CHART}}
 
-  template:
-    desc: Render the root chart
+  root_chart:template:
+    desc: Render root_chart
     cmds:
-      - helm template diene-workspace {{.CHART}} {{.CLI_ARGS}}
+      - helm template diene-workspace {{.ROOT_CHART}} {{.CLI_ARGS}}
 
-  debug:
-    desc: Render the root chart with debug output
+  root_chart:debug:
+    desc: Render root_chart with debug output
     cmds:
-      - helm template diene-workspace {{.CHART}} --debug {{.CLI_ARGS}}
+      - helm template diene-workspace {{.ROOT_CHART}} --debug {{.CLI_ARGS}}
