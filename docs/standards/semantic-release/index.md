@@ -12,12 +12,12 @@ plugin chain. Do not add a standalone `.gitlint` file.
 ## Build-order boundary
 
 The workspace baseline registers the future commands now, but the `releaser`
-binary is published by `tools/releaser` at C2 step 2p. Until that fold lands:
+binary is published at C2 step 2p. Until that fold lands:
 
 - the repository-owned validators check the configuration schema, plugin chain,
   and exact D3 type vocabulary;
-- the commit-msg hook remains registered as
-  `releaser lint-commit -c atomi_release.yaml`;
+- the future releaser command remains registered as a `commit-msg` hook in
+  `nix/pre-commit.nix`;
 - release execution is not considered locally available; and
 - `sg` remains only as a temporary Nix-shell bootstrap dependency.
 
@@ -32,40 +32,25 @@ releaser conventions
 releaser release -c atomi_release.yaml
 ```
 
-`releaser conventions` maintains
-`docs/developer/CommitConventions.md`. The generated file must not be edited by
-hand.
+`releaser conventions` maintains the file named by
+`conventionMarkdown.path` in `atomi_release.yaml`. The generated file must not be
+edited by hand.
 
 ## Configuration
 
-The base plugin order is fixed:
-
-1. `@semantic-release/changelog`
-2. `@semantic-release/exec`
-3. `@semantic-release/git`
-4. `@semantic-release/github`
-
-Plugin versions are pinned in `atomi_release.yaml`. The exec plugin updates
-`VERSION`; the git plugin commits `Changelog.md`, `VERSION`, and the generated
-commit-conventions document.
-
-The unified D3 commit-type vocabulary is:
-
-```text
-amend, build, chore, ci, config, dep, docs, feat, fix, perf, refactor, style, test
-```
-
-Both commit validation and release calculation consume this same configuration,
-so the vocabularies cannot drift independently.
+`atomi_release.yaml` owns the plugin chain, versions, plugin configuration,
+commit types, scopes, and release effects. Read `plugins` in order to understand
+the release pipeline; each entry's `module`, `version`, and `config` fields are
+authoritative. Read `types` and `specialScopes` for commit validation and release
+calculation. Both consumers use this same configuration, so their vocabularies
+cannot drift independently.
 
 ## Workflow
 
-1. `CI` completes successfully on `main`.
-2. `release.yaml` starts through `workflow_run` with concurrency group
-   `release`.
-3. `scripts/ci/release.sh` runs inside `nix develop .#releaser`.
-4. `releaser release -c atomi_release.yaml` calculates the version, updates the
-   changelog and generated files, creates the tag, and publishes the GitHub
-   release.
+`.github/workflows/release.yaml` owns the current trigger, concurrency, job, and
+permissions. Follow its reusable-workflow reference, then read that workflow's
+`run` value to find the Nix shell and `scripts/ci/` entry point. The release
+script invokes the tool using `atomi_release.yaml`; the configuration's `plugins`
+entries show which outputs and external effects follow.
 
-Actual release execution remains gated on the C2 step-2p `tools/releaser` fold.
+Actual release execution remains gated on the C2 step-2p releaser-tool fold.

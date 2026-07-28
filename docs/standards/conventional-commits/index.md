@@ -12,45 +12,30 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
 type(scope): description
 ```
 
-### Examples
+## Authoritative configuration
 
-```
-feat: add a workspace capability
-fix: resolve a release calculation defect
-dep(patch): update a pinned dependency
-ci: add workflow cache validation
-```
+`atomi_release.yaml` owns commit types, scopes, descriptions, and release
+effects. Read each entry under `types`; its `scopes` map contains the accepted
+scopes and their `release` values. `specialScopes` contains behavior shared
+across types. Do not copy those entries into documentation.
 
-## Commit Types
-
-Commit types and scopes are defined in `atomi_release.yaml`. The workspace
-baseline uses the unified D3 vocabulary:
-
-```text
-amend, build, chore, ci, config, dep, docs, feat, fix, perf, refactor, style, test
-```
-
-**Important**: Always refer to your project's generated `CommitConventions.md` for:
-
-- Available types
-- Available scopes for each type
-- Release behavior (which types trigger releases)
+For a human-readable view, follow `conventionMarkdown.path` in
+`atomi_release.yaml` to the generated conventions document. Do not assume the
+output path or reproduce its contents here.
 
 ## Finding Your Commit Conventions
 
-Each project generates `CommitConventions.md` from its `atomi_release.yaml` configuration using the `releaser` tool. This file contains:
+The releaser tool generates the document named by `conventionMarkdown.path`
+from `atomi_release.yaml`. Read the generated headings and tables for the current
+human-facing conventions, and read the YAML fields when automation needs the
+machine-readable contract.
 
-1. All available commit types
-2. Available scopes for each type
-3. Release behavior (major/minor/patch/no-release)
-4. VAE examples for applicable types
-
-To view or regenerate the conventions after `tools/releaser` lands at C2 step
+To view or regenerate the conventions after the releaser tool lands at C2 step
 2p:
 
 ```bash
-# View the generated file
-cat docs/developer/CommitConventions.md
+# Read conventionMarkdown.path, then view that file
+yq '.conventionMarkdown.path' atomi_release.yaml
 
 # Regenerate (if needed)
 releaser conventions
@@ -60,28 +45,11 @@ Before step 2p, treat `atomi_release.yaml` as authoritative. The checked-in
 generated document carries an explicit bootstrap notice, and the repository
 does not claim that the `releaser` command is available yet.
 
-## Release Behavior
+## Release behavior
 
-Different commit types trigger different release levels:
-
-- **major**: Breaking changes
-- **minor**: New features, non-breaking changes
-- **patch**: Bug fixes
-- **no-release**: Changes that don't trigger a release
-
-The specific behavior is defined in your project's `atomi_release.yaml` and reflected in `CommitConventions.md`.
-
-## Release-relevant types
-
-| Type       | Purpose               | Release    |
-| ---------- | --------------------- | ---------- |
-| `feat`     | New feature           | minor      |
-| `fix`      | Bug fix               | patch      |
-| `docs`     | Documentation changes | no-release |
-| `ci`       | CI configuration      | no-release |
-| `refactor` | Code refactoring      | minor      |
-| `test`     | Adding/updating tests | minor      |
-| `build`    | Build system changes  | no-release |
+Release behavior is defined by the `release` value on the matching scope in
+`atomi_release.yaml` and reflected in the generated conventions document. Read
+that value rather than relying on a separately maintained type-to-release table.
 
 ## Breaking Changes
 
@@ -96,13 +64,3 @@ feat: add replacement behavior
 
 BREAKING CHANGE: This changes the API contract
 ```
-
-## Summary
-
-| Aspect            | Pattern                                      |
-| ----------------- | -------------------------------------------- |
-| **Format**        | `type(scope): description`                   |
-| **Configuration** | `atomi_release.yaml`                         |
-| **Reference**     | `docs/developer/CommitConventions.md`        |
-| **Release**       | Type-specific (major/minor/patch/no-release) |
-| **Breaking**      | Add `!` or `BREAKING CHANGE:` footer         |

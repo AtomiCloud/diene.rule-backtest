@@ -10,35 +10,21 @@ environment.
 
 ## Commands
 
-```bash
-pls lint
-pre-commit run --all-files
-nix develop .#ci -c ./scripts/ci/pre-commit.sh
-```
+Run `pls --list` to discover the current local lint task and read its `cmds`
+entry. To reproduce CI, read the pre-commit workflow's `run` value under
+`.github/workflows/` and execute that same command from the repository root.
+Both routes use the hooks and pinned tools from the Nix configuration.
 
-The first two commands are the local entry points. CI uses the third so the same
-hooks and pinned tools run locally and remotely.
+## Hook configuration
 
-## Hook inventory
+`nix/pre-commit.nix` owns the hook inventory. Read the keys under `hooks`; each
+hook's `entry`, `files`, `stages`, and `pass_filenames` fields define what runs
+and when. Formatter selection lives under `programs` in `nix/fmt.nix`.
 
-The workspace owns these mechanisms:
-
-- treefmt: actionlint, nixfmt, prettier, and shfmt;
-- trusted-major and non-trusted-SHA GitHub Action pins;
-- shared nscloud cache-tag shape;
-- executable shell-script permissions;
-- Helm docs and chart linting;
-- Infisical full-tree and staged-diff scans;
-- many-owner keyed-block structure;
-- nixpkgs snapshot, lock, registry, and channel consistency;
-- release schema, D3 type vocabulary, workflow trigger, concurrency, and names;
-- shellcheck;
-- vendored-skill freshness; and
-- workflow job-to-script wiring.
-
-The commit-msg stage also registers
-`releaser lint-commit -c atomi_release.yaml`. Its binary becomes available when
-`tools/releaser` folds in at C2 step 2p; no `.gitlint` hook or file exists.
+Commit-message validation is registered under the `commit-msg` stage in
+`nix/pre-commit.nix`; its hook `entry` is authoritative. The referenced binary
+becomes available when the releaser tool folds in at C2 step 2p; no `.gitlint`
+hook or file exists.
 
 ## Configuration rules
 

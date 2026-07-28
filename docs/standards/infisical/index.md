@@ -9,7 +9,7 @@ command:
 
 ```bash
 infisical run --env=dev -- env | grep MY_SECRET
-infisical run --env=dev -- pls lint
+infisical run --env=dev -- your-command --flag
 ```
 
 The bare form `infisical run --env=dev` (without `-- <command>`) does **not** propagate
@@ -19,4 +19,7 @@ current shell environment.
 
 ## Setup
 
-Run `pls setup` or [`scripts/local/secrets.sh`](../../../scripts/local/secrets.sh) to authenticate and fetch secrets.
+[`scripts/local/secrets.sh`](../../../scripts/local/secrets.sh) owns authentication,
+fetching, and scanning behavior. `tasks/Taskfile.secret.yaml` owns the current
+developer shortcuts; run `pls --list` to discover their names and read each
+task's `cmds` entry before invoking it.

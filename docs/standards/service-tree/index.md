@@ -114,11 +114,10 @@ labels:
 
 ### Nix Store Cache
 
-Nix jobs use a single shared store cache — **not** per-service — to save cache space:
-
-```yaml
-nscloud-cache-tag-atomi-nix-store-cache-linux-amd64
-```
+Nix jobs use a single shared store cache — **not** per-service — to save cache
+space. Workflow `runs-on` values own the current tag, and
+`scripts/validate/cache-tags.sh` documents and enforces its required shape. Read
+those sources rather than copying the tag into documentation.
 
 ### Platform / Service usage
 
@@ -138,12 +137,11 @@ When you see these terms, the service-tree convention applies:
 
 ## Summary
 
-| Aspect        | Pattern                                               |
-| ------------- | ----------------------------------------------------- |
-| **Format**    | L-C-P-S-M (LCPSM) or L-P-S-M (LPSM)                   |
-| **Landscape** | Pokemon theme (environment)                           |
-| **Cluster**   | Gemstone theme                                        |
-| **Platform**  | Functional group theme                                |
-| **Service**   | Element theme (periodic table)                        |
-| **Module**    | Free-form                                             |
-| **Cache key** | `nscloud-cache-tag-atomi-nix-store-cache-{os}-{arch}` |
+| Aspect        | Pattern                             |
+| ------------- | ----------------------------------- |
+| **Format**    | L-C-P-S-M (LCPSM) or L-P-S-M (LPSM) |
+| **Landscape** | Pokemon theme (environment)         |
+| **Cluster**   | Gemstone theme                      |
+| **Platform**  | Functional group theme              |
+| **Service**   | Element theme (periodic table)      |
+| **Module**    | Free-form                           |

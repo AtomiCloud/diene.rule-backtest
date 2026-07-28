@@ -74,18 +74,9 @@ All shell scripts live in `scripts/` at the project root. GitHub workflows invok
 `scripts/ci/*` directly; Taskfiles may invoke `scripts/local/*` but never CI
 scripts.
 
-```
-scripts/
-├── ci/
-│   ├── setup.sh          # CI setup stub
-│   ├── pre-commit.sh     # Pre-commit hooks
-│   ├── docker.sh         # Image build and publish
-│   ├── helm.sh           # Chart validation and publish
-│   └── release.sh        # Release process
-├── local/                # Developer-facing helpers
-├── release/              # Release-time helpers
-└── validate/             # Repository-owned policy checks
-```
+Run `rg --files scripts -g '*.sh'` for the current inventory. To determine a
+script's role, read its workflow or Taskfile caller and then the script itself;
+do not maintain a parallel directory tree in documentation.
 
 ## Summary
 

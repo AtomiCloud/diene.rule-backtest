@@ -8,27 +8,16 @@ Diene's reproducible development environment is managed by Nix. Run `direnv allo
 <!-- ### workspace -->
 <!-- #### source: workspace -->
 
-This branch is the all-features workspace baseline inherited by every downstream sample: split CI/CD, Docker, Helm, secrets, release configuration, validators, standards, and vendored agent-skill synchronization.
+This branch is the workspace baseline inherited by downstream samples.
 
-## Commands
+## Working in this repository
 
-- `pls setup` — synchronize installed diene package skills.
-- `pls lint` — run every pre-commit gate.
-- `pls docker:build` — build the local stub image.
-- `pls helm:lint` / `pls helm:template` — validate or render the root chart.
-- `pls secret:scan` — scan tracked content for secrets.
-- `pls skills:sync` — rebuild `.claude/skills/vendor/` from installed packages.
+Run `pls --list` to read the current task surface generated from `Taskfile.yaml`
+and its includes under `tasks/`. Each task description explains its purpose; the
+task's `cmds` entry is authoritative for what it executes.
 
-## Standards
+Repository instructions and the authoritative index of process standards live
+in `CLAUDE.md`. Follow the linked standard before changing its surface.
 
-- [CI/CD workflows](docs/standards/ci-cd/index.md)
-- [conventional commits](docs/standards/conventional-commits/index.md)
-- [Docker build and publishing](docs/standards/docker/index.md)
-- [Helm charts and publishing](docs/standards/helm/index.md)
-- [Infisical and secrets](docs/standards/infisical/index.md)
-- [linting and pre-commit](docs/standards/linting/index.md)
-- [Nix flakes and development shells](docs/standards/nix/index.md)
-- [release automation](docs/standards/semantic-release/index.md)
-- [service-tree identity](docs/standards/service-tree/index.md)
-- [shell scripts](docs/standards/shell-scripts/index.md)
-- [Taskfile conventions](docs/standards/taskfile/index.md)
+Dockerfiles and Helm charts live under `infra/`. Their local tasks are named for
+the individual artifact rather than assuming that the repository has only one.

@@ -3,13 +3,10 @@
 These files are chain-side only and are inherited from the workspace branch. Probe
 definitions import them with relative paths; generated repositories never receive them.
 
-- `defineGate` emits exactly one healthy baseline and one meaningful mutation.
-- `defineSmoke` emits a healthy baseline only.
-- `definePresence` emits an exists/parses check only, represented by the contract-v1
-  baseline kind.
-- There is deliberately no `proven-once` builder: Q-G18 proofs never ship as probe rows.
-- Structural mutators select replaceable targets by glob and pattern rather than by
-  sample filename.
+`probes/lib/index.ts` owns the exported helper surface. Follow each export to its
+implementation to read the current contract and emitted rows; the adjacent tests
+show the supported behavior and mutation semantics. Structural mutation helpers
+live in `probes/lib/mutations.ts`, which is authoritative for target selection.
 
 Each branch's `probes/features.json` remains the class ledger. Validate it against
-`features.schema.json`; stripped or dormant mechanisms have no entry.
+`probes/lib/features.schema.json`; stripped or dormant mechanisms have no entry.
