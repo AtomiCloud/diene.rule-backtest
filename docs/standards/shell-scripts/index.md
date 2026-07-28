@@ -76,16 +76,14 @@ scripts.
 
 ```
 scripts/
-├── ci/
-│   ├── setup.sh          # CI setup stub
-│   ├── pre-commit.sh     # Pre-commit hooks
-│   ├── docker.sh         # Image build and publish
-│   ├── helm.sh           # Chart validation and publish
-│   └── release.sh        # Release process
+├── ci/                   # One entrypoint per reusable workflow (see docs/standards/ci-cd)
 ├── local/                # Developer-facing helpers
 ├── release/              # Release-time helpers
-└── validate/             # Repository-owned policy checks
+└── validate/             # Repository-owned policy checks (see docs/standards/linting)
 ```
+
+Read the directory itself for the current script list; it changes independently
+of this convention doc.
 
 ## Summary
 

@@ -11,11 +11,13 @@ Nix shell.
 
 ## Workflow split
 
-| Workflow  | Trigger                            | Responsibility                         |
-| --------- | ---------------------------------- | -------------------------------------- |
-| `CI`      | pushes, pull requests, manual runs | pre-commit, Docker, and Helm lanes     |
-| `Release` | successful `CI` run on `main`      | semantic versioning and GitHub release |
-| `CD`      | one `v*.*.*` tag pattern           | versioned Docker image and Helm chart  |
+Three top-level workflows exist because each answers a different question: did
+this push pass the gates (`CI`), should `main` cut a release (`Release`, chained
+off a successful `CI` run rather than its own push trigger so it never races
+CI), and does a published tag need artifacts (`CD`, its own tag-only trigger so
+releases and commit-time checks never share a run). Read the exact `on:` blocks
+in `.github/workflows/ci.yaml`, `release.yaml`, and `cd.yaml` — `a-workflow-names`
+and `a-release-trigger` keep the names and trigger shape enforced.
 
 Callers grant permissions, pass only repository-specific values, and use
 `secrets: inherit`. Reusable workflows own setup and invoke exactly one existing
@@ -23,10 +25,9 @@ CI script.
 
 ## Reusable workflows
 
-- `⚡reusable-precommit.yaml` runs `scripts/ci/pre-commit.sh` in `.#ci`.
-- `⚡reusable-docker.yaml` runs `scripts/ci/docker.sh` in `.#cd`.
-- `⚡reusable-helm.yaml` runs `scripts/ci/helm.sh` in `.#cd`.
-- `⚡reusable-release.yaml` runs `scripts/ci/release.sh` in `.#releaser`.
+Each reusable workflow wraps exactly one `scripts/ci/*.sh` entrypoint run in a
+matching Nix shell — that one-script-per-workflow wiring is what `a-workflow-wiring`
+validates. Read `.github/workflows/⚡reusable-*.yaml` for the current mapping.
 
 `AtomiCloud/actions.setup-nix@v3` checks out the repository, so do not add an
 adjacent `actions/checkout`. Docker additionally uses

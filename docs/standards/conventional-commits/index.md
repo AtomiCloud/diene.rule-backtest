@@ -23,12 +23,10 @@ ci: add workflow cache validation
 
 ## Commit Types
 
-Commit types and scopes are defined in `atomi_release.yaml`. The workspace
-baseline uses the unified D3 vocabulary:
-
-```text
-amend, build, chore, ci, config, dep, docs, feat, fix, perf, refactor, style, test
-```
+Commit types and scopes are defined in `atomi_release.yaml`'s `types:` block —
+read it directly, or the generated `CommitConventions.md` once available, rather
+than a copy here; the vocabulary is enforced by the `a-release-types` hook so a
+restated list here would only go stale.
 
 **Important**: Always refer to your project's generated `CommitConventions.md` for:
 
@@ -69,19 +67,10 @@ Different commit types trigger different release levels:
 - **patch**: Bug fixes
 - **no-release**: Changes that don't trigger a release
 
-The specific behavior is defined in your project's `atomi_release.yaml` and reflected in `CommitConventions.md`.
-
-## Release-relevant types
-
-| Type       | Purpose               | Release    |
-| ---------- | --------------------- | ---------- |
-| `feat`     | New feature           | minor      |
-| `fix`      | Bug fix               | patch      |
-| `docs`     | Documentation changes | no-release |
-| `ci`       | CI configuration      | no-release |
-| `refactor` | Code refactoring      | minor      |
-| `test`     | Adding/updating tests | minor      |
-| `build`    | Build system changes  | no-release |
+The specific type-to-release-level mapping is defined in your project's
+`atomi_release.yaml` and reflected in `CommitConventions.md` — read it there
+rather than in a table here, since it's the same data the release calculation
+itself consumes.
 
 ## Breaking Changes
 
