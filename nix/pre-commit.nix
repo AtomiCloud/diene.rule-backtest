@@ -5,23 +5,22 @@
   pre-commit-lib,
 }:
 let
-  validator-runtime = pkgs.buildEnv {
-    name = "workspace-validator-runtime";
-    paths = [
-      packages.bash
-      packages.git
-      packages.jq
-      packages.ripgrep
-      packages.yq-go
-      pkgs.coreutils
-      pkgs.findutils
-      pkgs.gnugrep
-      pkgs.gnused
-    ];
-  };
+  # bash, jq, and yq come from the atomiutils bundle. GNU coreutils, findutils,
+  # grep, and sed lead the path so validators keep GNU semantics (for example
+  # `find -printf`) rather than the bundle's toybox equivalents.
+  validator-runtime = pkgs.lib.makeBinPath [
+    pkgs.coreutils
+    pkgs.findutils
+    pkgs.gnugrep
+    pkgs.gnused
+    packages.git
+    packages.ripgrep
+    packages.atomiutils
+  ];
+  validator-bash = "${packages.atomiutils}/bin/bash";
   validator =
     command:
-    "${packages.bash}/bin/bash -c 'export PATH=${validator-runtime}/bin; exec ${packages.bash}/bin/bash ${command}'";
+    "${validator-bash} -c 'export PATH=${validator-runtime}; exec ${validator-bash} ${command}'";
 in
 pre-commit-lib.run {
   src = ../.;
@@ -90,7 +89,7 @@ pre-commit-lib.run {
     a-helm-lint = {
       enable = true;
       name = "Helm lint";
-      entry = "${packages.kubernetes-helm}/bin/helm lint infra/root_chart";
+      entry = "${packages.infrautils}/bin/helm lint infra/root_chart";
       files = "^infra/root_chart/.*";
       pass_filenames = false;
       language = "system";

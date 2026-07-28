@@ -62,26 +62,23 @@ let
 
     # ### workspace
     # #### source: workspace
+    # bash, jq, and yq ship in atomiutils; docker and helm ship in infrautils.
+    # One tool, one source: they are not declared again here.
     nix-2605 = (
       with pkgs-2605;
       {
         inherit
           actionlint
-          bash
-          docker-client
           git
           go-task
           infisical
-          jq
           kubeconform
-          kubernetes-helm
           kyverno
           pre-commit
           ripgrep
           shellcheck
           skopeo
           treefmt
-          yq-go
           ;
       }
     );
