@@ -8,11 +8,11 @@ let
   validator-runtime = pkgs.buildEnv {
     name = "workspace-validator-runtime";
     paths = [
-      packages.bash
+      pkgs.bash
       packages.git
-      packages.jq
+      pkgs.jq
       packages.ripgrep
-      packages.yq-go
+      pkgs.yq-go
       pkgs.coreutils
       pkgs.findutils
       pkgs.gnugrep
@@ -21,7 +21,7 @@ let
   };
   validator =
     command:
-    "${packages.bash}/bin/bash -c 'export PATH=${validator-runtime}/bin; exec ${packages.bash}/bin/bash ${command}'";
+    "${pkgs.bash}/bin/bash -c 'export PATH=${validator-runtime}/bin; exec ${pkgs.bash}/bin/bash ${command}'";
 in
 pre-commit-lib.run {
   src = ../.;
@@ -90,7 +90,7 @@ pre-commit-lib.run {
     a-helm-lint = {
       enable = true;
       name = "Helm lint";
-      entry = "${packages.kubernetes-helm}/bin/helm lint infra/root_chart";
+      entry = "${pkgs.kubernetes-helm}/bin/helm lint infra/root_chart";
       files = "^infra/root_chart/.*";
       pass_filenames = false;
       language = "system";
